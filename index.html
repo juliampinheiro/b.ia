@@ -196,7 +196,9 @@ nav a.on:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;heig
 .tb td:nth-child(2){text-align:start;font-weight:600}
 .tb td.pts{font-weight:900}
 .tb tr.q td:first-child{box-shadow:inset 3px 0 0 var(--g)}
-.tb .tm{display:flex;gap:8px;align-items:center}
+.tb .tm{display:flex;gap:8px;align-items:center;background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:start;min-height:32px}
+.tb .tm:hover span:last-child{text-decoration:underline}
+.tb .gl{all:unset;cursor:pointer;font:inherit}.tb .gl:hover{color:var(--g)}
 .tb .tm .code{min-width:38px;height:22px;font-size:11px}
 
 .ad{display:grid;place-items:center;text-align:center;border:1.5px dashed light-dark(#a9bfb1,#2f5541);border-radius:14px;color:var(--mute);font-size:13px;background:repeating-linear-gradient(45deg,transparent 0 10px,light-dark(#eef3ef,#0c1d15) 10px 20px)}
@@ -333,7 +335,6 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
   <nav>
     <a href="#jogos" data-go="list" data-t="navGames"></a>
     <a href="#jogos" data-go="cal" data-t="navCal"></a>
-    <a href="#jogos" data-go="grp" data-t="navGroups"></a>
     <a href="#classificacao" data-t="navRes"></a>
     <a href="#meus" data-t="navMine"></a>
     <a href="#como" data-t="navHow"></a>
@@ -411,7 +412,6 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
     <div class="tabs" role="tablist">
       <button role="tab" data-v="list" aria-selected="true" data-t="tList"></button>
       <button role="tab" data-v="cal" aria-selected="false" data-t="tCal"></button>
-      <button role="tab" data-v="grp" aria-selected="false" data-t="tGrp"></button>
     </div>
   </div>
 
@@ -512,7 +512,7 @@ lead:"A Copa do Mundo Feminina 2027 explicada do jeito da Bia: os 64 jogos num l
 f1:"de junho a julho de 2027",f2:"seleções",f3:"jogos",f4:"cidades-sede",ctaBra:"Quando o Brasil joga?",ctaAll:"Ver todos os jogos",
 mapHint:"Toque numa cidade para ver os jogos de lá",ad:"Publicidade",secTitle:"Tabela de jogos",secSub:"Horários de Brasília. Times definidos no sorteio de 11/12/2026.",
 tList:"Lista",tCal:"Calendário",tGrp:"Grupos",fTeam:"Seleção",fNum:"Nº do jogo",fDate:"Data",fCity:"Cidade",fGroup:"Grupo",fStage:"Fase",
-all:"Todas",allM:"Todos",onlyFav:"★ Só meus jogos",navMine:"Meus jogos",navRes:"Classificação",opL:"Jogo de abertura · Jogo 1",opA:"Brasil",opB:"Nova Zelândia",opM:"Quinta, 24 de junho de 2027 · 15:00 · Maracanã, Rio de Janeiro",cdT:(d,h)=>`Faltam ${d} dias e ${h} horas`,cdL:"A Copa começou!",opV:"Ver na tabela",cdDays:"dias",cdHours:"horas",tipL:"Dica da Bia",kp:[["32","seleções"],["8","grupos de 4"],["64","jogos"],["8","cidades-sede"],["32","dias de Copa"],["3","vagas na repescagem"],["25/7","final no Maracanã"],["1ª","Copa feminina na América do Sul"]],rsT:"Classificação e resultados",rTab:"Classificação",rRes:"Resultados",rUpd:"Atualizado em",rNone:"Nenhum jogo disputado ainda. Os placares aparecem aqui assim que a bola rolar, a partir de 24 de junho.",rCols:["#","Seleção","J","V","E","D","SG","Pts"],rNote:"As duas primeiras de cada grupo (marcadas em verde) vão para as oitavas.",myT:"Meus jogos",myS:"Os jogos que você fixou com a estrela, no calendário e no mapa.",tMap:"Mapa",myE:"Você ainda não fixou nenhum jogo. Toque na estrela ☆ de um jogo na tabela para ele aparecer aqui.",myB:"Fixar os jogos do Brasil",myCl:"Limpar meus jogos",mS:["jogos fixados","cidades","primeiro jogo","dias de Copa"],route:"A linha tracejada mostra o seu roteiro, na ordem dos jogos.",clear:"Limpar filtros",games:n=>n+(n==1?" jogo":" jogos"),
+all:"Todas",allM:"Todos",onlyFav:"★ Só meus jogos",navMine:"Meus jogos",navRes:"Classificação",opL:"Jogo de abertura · Jogo 1",opA:"Brasil",opB:"Nova Zelândia",opM:"Quinta, 24 de junho de 2027 · 15:00 · Maracanã, Rio de Janeiro",cdT:(d,h)=>`Faltam ${d} dias e ${h} horas`,cdL:"A Copa começou!",opV:"Ver na tabela",cdDays:"dias",cdHours:"horas",tipL:"Dica da Bia",kp:[["32","seleções"],["8","grupos de 4"],["64","jogos"],["8","cidades-sede"],["32","dias de Copa"],["3","vagas na repescagem"],["25/7","final no Maracanã"],["1ª","Copa feminina na América do Sul"]],rsT:"Classificação e resultados",rTab:"Classificação",rRes:"Resultados",rUpd:"Atualizado em",rNone:"Nenhum jogo disputado ainda. Os placares aparecem aqui assim que a bola rolar, a partir de 24 de junho.",rCols:["#","Seleção","J","V","E","D","SG","Pts"],rNote:"As duas primeiras de cada grupo (marcadas em verde) vão para as oitavas. Toque numa seleção ou num grupo para ver os jogos.",myT:"Meus jogos",myS:"Os jogos que você fixou com a estrela, no calendário e no mapa.",tMap:"Mapa",myE:"Você ainda não fixou nenhum jogo. Toque na estrela ☆ de um jogo na tabela para ele aparecer aqui.",myB:"Fixar os jogos do Brasil",myCl:"Limpar meus jogos",mS:["jogos fixados","cidades","primeiro jogo","dias de Copa"],route:"A linha tracejada mostra o seu roteiro, na ordem dos jogos.",clear:"Limpar filtros",games:n=>n+(n==1?" jogo":" jogos"),
 none:"Nenhum jogo com esses filtros. Tente limpar algum.",group:"Grupo",match:"Jogo",
 st:{G:"Fase de grupos",R16:"Oitavas de final",QF:"Quartas de final",SF:"Semifinal",3:"Disputa do 3º lugar",F:"Final"},
 fav:"Salvar em Meus jogos",legend:["Fase de grupos","Mata-mata","Brasil joga"],
@@ -537,7 +537,7 @@ lead:"The 2027 Women's World Cup explained Bia's way: all 64 matches in one plac
 f1:"June to July 2027",f2:"teams",f3:"matches",f4:"host cities",ctaBra:"When does Brazil play?",ctaAll:"See all matches",
 mapHint:"Tap a city to see its matches",ad:"Advertisement",secTitle:"Match schedule",secSub:"Brasília time. Teams set at the 11 Dec 2026 draw.",
 tList:"List",tCal:"Calendar",tGrp:"Groups",fTeam:"Team",fNum:"Match no.",fDate:"Date",fCity:"City",fGroup:"Group",fStage:"Stage",
-all:"All",allM:"All",onlyFav:"★ Only my matches",navMine:"My matches",navRes:"Standings",opL:"Opening match · Match 1",opA:"Brazil",opB:"New Zealand",opM:"Thursday, 24 June 2027 · 15:00 Brasília · Maracanã, Rio de Janeiro",cdT:(d,h)=>`${d} days and ${h} hours to go`,cdL:"The Cup is on!",opV:"See in schedule",cdDays:"days",cdHours:"hours",tipL:"Bia's tip",kp:[["32","teams"],["8","groups of 4"],["64","matches"],["8","host cities"],["32","days of Cup"],["3","play-off spots"],["25/7","final at Maracanã"],["1st","Women's World Cup in South America"]],rsT:"Standings and results",rTab:"Standings",rRes:"Results",rUpd:"Updated",rNone:"No matches played yet. Scores show up here once the ball rolls, from 24 June.",rCols:["#","Team","P","W","D","L","GD","Pts"],rNote:"The top two of each group (marked green) reach the round of 16.",myT:"My matches",myS:"The matches you pinned with the star, on a calendar and a map.",tMap:"Map",myE:"You haven't pinned any matches yet. Tap a match's star ☆ in the schedule to see it here.",myB:"Pin Brazil's matches",myCl:"Clear my matches",mS:["matches pinned","cities","first match","days of Cup"],route:"The dashed line shows your route, in match order.",clear:"Clear filters",games:n=>n+(n==1?" match":" matches"),
+all:"All",allM:"All",onlyFav:"★ Only my matches",navMine:"My matches",navRes:"Standings",opL:"Opening match · Match 1",opA:"Brazil",opB:"New Zealand",opM:"Thursday, 24 June 2027 · 15:00 Brasília · Maracanã, Rio de Janeiro",cdT:(d,h)=>`${d} days and ${h} hours to go`,cdL:"The Cup is on!",opV:"See in schedule",cdDays:"days",cdHours:"hours",tipL:"Bia's tip",kp:[["32","teams"],["8","groups of 4"],["64","matches"],["8","host cities"],["32","days of Cup"],["3","play-off spots"],["25/7","final at Maracanã"],["1st","Women's World Cup in South America"]],rsT:"Standings and results",rTab:"Standings",rRes:"Results",rUpd:"Updated",rNone:"No matches played yet. Scores show up here once the ball rolls, from 24 June.",rCols:["#","Team","P","W","D","L","GD","Pts"],rNote:"The top two of each group (marked green) reach the round of 16. Tap a team or group to see its matches.",myT:"My matches",myS:"The matches you pinned with the star, on a calendar and a map.",tMap:"Map",myE:"You haven't pinned any matches yet. Tap a match's star ☆ in the schedule to see it here.",myB:"Pin Brazil's matches",myCl:"Clear my matches",mS:["matches pinned","cities","first match","days of Cup"],route:"The dashed line shows your route, in match order.",clear:"Clear filters",games:n=>n+(n==1?" match":" matches"),
 none:"No matches with these filters. Try clearing one.",group:"Group",match:"Match",
 st:{G:"Group stage",R16:"Round of 16",QF:"Quarter-final",SF:"Semi-final",3:"Third-place match",F:"Final"},
 fav:"Save to My matches",legend:["Group stage","Knockouts","Brazil plays"],
@@ -783,7 +783,7 @@ function renderRes(){
   $$('#rtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.rv==rview));
   $('#rsS').textContent=`${t('rUpd')} ${dfmt(UPDATED,{day:'2-digit',month:'2-digit',year:'numeric'})}. ${t('rNote')}`;
   if(rview=='tab'){const C=t('rCols');
-    $('#rbody').innerHTML=`<div class="tbls">${Object.keys(GROUPS).map(g=>`<div class="tb"><h3>${t('group')} ${g}</h3><table><thead><tr>${C.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${table(g).map((x,i)=>`<tr class="${i<2&&x.j?'q':''}"><td>${i+1}</td><td><span class="tm">${badge(x.c)}<span>${tn(x.c)}</span></span></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp-x.gc>0?'+':''}${x.gp-x.gc}</td><td class="pts">${x.p}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;return}
+    $('#rbody').innerHTML=`<div class="tbls">${Object.keys(GROUPS).map(g=>`<div class="tb"><h3><button class="gl" data-grp="${g}">${t('group')} ${g}</button></h3><table><thead><tr>${C.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${table(g).map((x,i)=>`<tr class="${i<2&&x.j?'q':''}"><td>${i+1}</td><td><button class="tm" data-team="${x.c}">${badge(x.c)}<span>${tn(x.c)}</span></button></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp-x.gc>0?'+':''}${x.gp-x.gc}</td><td class="pts">${x.p}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;return}
   const done=M.filter(m=>RESULTS[m.n]).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   $('#rbody').innerHTML=done.length?done.map(card).join(''):`<div class="empty">${t('rNone')}</div>`;
 }
@@ -947,8 +947,8 @@ $('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='B
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-fav]');if(s){const n=+s.dataset.fav;fav.has(n)?fav.delete(n):fav.add(n);st.set('bia-fav',JSON.stringify([...fav]));render();return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
-  const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');return}
-  const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');return}
+  const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
+  const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){M.filter(isBra).forEach(m=>fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));render();return}
