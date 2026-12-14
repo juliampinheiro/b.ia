@@ -324,7 +324,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 /* mobile bar */
 .mnav{display:none}
 @media(max-width:720px){
- .mnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:25;background:#03261a;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0004}
+ .mnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:25;background:#03261a;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0004}
  .mnav button{background:none;border:0;color:#cfe0d5;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;min-height:50px;padding:4px 2px}
  .mnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .mnav button.ai{color:var(--y)}
@@ -345,8 +345,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 <header><div class="wrap">
   <div class="logo">b<i>.</i>IA<small data-t="tag"></small></div>
   <nav>
-    <a href="#jogos" data-go="list" data-t="navGames"></a>
-    <a href="#jogos" data-go="cal" data-t="navCal"></a>
+    <a href="#jogos" data-t="navGames"></a>
     <a href="#classificacao" data-t="navRes"></a>
     <a href="#meus" data-t="navMine"></a>
     <a href="#como" data-t="navHow"></a>
@@ -503,7 +502,6 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 
 <nav class="mnav" aria-label="Menu">
   <button data-m="jogos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span data-t="navGames"></span></button>
-  <button data-m="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="navCal"></span></button>
   <button data-m="meus"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span data-t="navMine"></span></button>
   <button data-m="classificacao"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="navRes"></span></button>
   <button data-m="chat" class="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>b.IA</span></button>
@@ -844,8 +842,8 @@ let spyT=0;
 function spy(){
   const ids=['jogos','classificacao','meus','como','historia'];let cur='';
   for(const id of ids){const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=110)cur=id}
-  $$('nav a').forEach(a=>{const h=(a.getAttribute('href')||'').slice(1);a.classList.toggle('on',h==cur&&(h!='jogos'||a.dataset.go==view));a.toggleAttribute('aria-current',a.classList.contains('on'))});
-  $$('.mnav [data-m]').forEach(b=>{const k=b.dataset.m;b.classList.toggle('on',k=='chat'?false:k=='cal'?cur=='jogos'&&view=='cal':k=='jogos'?cur=='jogos'&&view!='cal':k==cur)});
+  $$('nav a').forEach(a=>{const h=(a.getAttribute('href')||'').slice(1);a.classList.toggle('on',h==cur);a.toggleAttribute('aria-current',a.classList.contains('on'))});
+  $$('.mnav [data-m]').forEach(b=>{const k=b.dataset.m;b.classList.toggle('on',k=='chat'?false:k==cur)});
   const mx=document.documentElement.scrollHeight-innerHeight;$('#hbar').style.width=(mx>0?Math.min(100,scrollY/mx*100):0)+'%';
 }
 addEventListener('scroll',()=>{if(spyT)return;spyT=requestAnimationFrame(()=>{spyT=0;spy()})},{passive:true});
@@ -978,8 +976,7 @@ document.addEventListener('click',e=>{
   const mn=e.target.closest('[data-m]');if(mn){const k=mn.dataset.m;
     if(k=='chat'){$('#chat').classList.add('open');return}
     $('#chat').classList.remove('open');
-    if(k=='cal'){setView('cal');k2='jogos'}else{if(k=='jogos')setView('list');k2=k}
-    document.getElementById(k2).scrollIntoView({behavior:'smooth'})}
+    document.getElementById(k).scrollIntoView({behavior:'smooth'})}
 });
 $('#cities').addEventListener('keydown',e=>{const c=e.target.closest('.city');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pickCity(c.dataset.city)}});
 $('#fab').onclick=()=>{const c=$('#chat');c.classList.toggle('open');if(c.classList.contains('open'))$('#ci').focus()};
