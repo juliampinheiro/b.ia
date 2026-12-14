@@ -24,7 +24,7 @@ a{color:inherit}
 /* top bar */
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--g2) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
 header .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{font:900 30px/1 var(--d);display:flex;align-items:baseline}
+.logo{font:900 30px/1 var(--d);display:flex;align-items:baseline;color:inherit;text-decoration:none}
 .logo i{font-style:normal;color:var(--y)}
 .logo small{font:500 13px Inter;opacity:.8;margin-left:10px;letter-spacing:0}
 nav{margin-left:auto;display:flex;gap:4px;align-items:center}
@@ -279,10 +279,10 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 .gcard li button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;min-height:30px}
 .gcard li small{color:var(--mute);font-weight:500}
 /* how it works */
-.how{background:var(--g2);color:#fff;margin-top:40px}
-.how .wrap{padding-top:44px;padding-bottom:44px}
-.how h2{font-size:clamp(28px,3.6vw,40px)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.how{background:var(--g2);color:#fff;border-radius:22px;padding:22px 24px;scroll-margin-top:90px}
+.how h3{font:900 clamp(24px,3vw,32px)/1.05 var(--d);margin:0;text-transform:uppercase}
+@media(max-width:600px){.how{padding:18px 14px}.how .steps{gap:8px}.how .step{padding:12px}.how .step b{font-size:32px}.how .step h3{font-size:15px;margin:6px 0 4px}.how .step p{font-size:13px;line-height:1.4}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 @media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .step{padding:16px;border-radius:18px}
 .step b{display:block;font:900 44px/1 var(--d);color:var(--y)}
@@ -343,12 +343,11 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo">b<i>.</i>IA<small data-t="tag"></small></div>
+  <a class="logo" href="#" id="home" aria-label="b.IA, voltar ao início">b<i>.</i>IA<small data-t="tag"></small></a>
   <nav>
     <a href="#jogos" data-t="navGames"></a>
     <a href="#classificacao" data-t="navRes"></a>
     <a href="#meus" data-t="navMine"></a>
-    <a href="#como" data-t="navHow"></a>
     <a href="#historia" data-t="navIdols"></a>
     <div class="lang" role="group" aria-label="Idioma / Language">
       <button data-l="pt" aria-pressed="true">PT</button><button data-l="en" aria-pressed="false">EN</button>
@@ -413,6 +412,12 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
     <div class="cdw" aria-live="off"><div><b id="cdD">0</b><span data-t="cdDays"></span></div><div><b id="cdH">0</b><span data-t="cdHours"></span></div></div>
   </a>
   <div class="kpis" id="kpis"></div>
+<div class="how" id="como">
+  <h3 data-t="howT"></h3>
+  <div class="steps" id="steps"></div>
+  <div class="bar" aria-hidden="true"><i style="width:75%"></i><i style="width:12.5%;background:#7fd8a8"></i><i style="width:6.25%;background:#9db8ff"></i><i style="width:6.25%;background:#fff"></i></div>
+  <p class="note" style="color:#cfe0d5" data-t="barNote"></p>
+</div>
   <div class="tip"><span class="av">b.</span><div><span class="tl" data-t="tipL"></span><p id="biaTip"></p></div><button id="tipBtn" aria-label="Pausar"><svg viewBox="0 0 24 24"><path id="tipIco" d="M9 6v12M15 6v12"/></svg></button></div>
 </div></section>
 
@@ -479,12 +484,6 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
   <div id="mbody"></div>
 </div></section>
 
-<section class="how" id="como"><div class="wrap">
-  <h2 data-t="howT"></h2>
-  <div class="steps" id="steps"></div>
-  <div class="bar" aria-hidden="true"><i style="width:75%"></i><i style="width:12.5%;background:#7fd8a8"></i><i style="width:6.25%;background:#9db8ff"></i><i style="width:6.25%;background:#fff"></i></div>
-  <p class="note" style="color:#cfe0d5" data-t="barNote"></p>
-</div></section>
 
 <section class="idols" id="historia"><div class="wrap">
   <h2 data-t="hiT"></h2>
@@ -797,7 +796,7 @@ function renderRes(){
   const done=M.filter(m=>RESULTS[m.n]).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   $('#rbody').innerHTML=done.length?done.map(card).join(''):`<div class="empty">${t('rNone')}</div>`;
 }
-function tick(){const ms=Math.max(0,new Date('2027-06-24T15:00:00-03:00')-new Date());$('#cdD').textContent=Math.floor(ms/864e5);$('#cdH').textContent=Math.floor(ms/36e5)%24}
+function tick(){const ms=Math.max(0,new Date('2027-06-24T15:00:00-03:00')-new Date());if(!ms){$('.cdw').innerHTML=`<div><b style="font-size:30px">${t('cdL')}</b></div>`;return}$('#cdD').textContent=Math.floor(ms/864e5);$('#cdH').textContent=Math.floor(ms/36e5)%24}
 function renderMine(){
   const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   $$('#mytabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mv==mview));
@@ -840,7 +839,7 @@ function render(){
 function setView(v){view=v;render();spy()}
 let spyT=0;
 function spy(){
-  const ids=['jogos','classificacao','meus','como','historia'];let cur='';
+  const ids=['jogos','classificacao','meus','historia'];let cur='';
   for(const id of ids){const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=110)cur=id}
   $$('nav a').forEach(a=>{const h=(a.getAttribute('href')||'').slice(1);a.classList.toggle('on',h==cur);a.toggleAttribute('aria-current',a.classList.contains('on'))});
   $$('.mnav [data-m]').forEach(b=>{const k=b.dataset.m;b.classList.toggle('on',k=='chat'?false:k==cur)});
@@ -985,6 +984,7 @@ $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value
 
 $('#openCard').addEventListener('click',()=>{Object.values(F).forEach(e=>e.value='');F.num.value=1;setView('list')});
 setInterval(tick,60000);
+$('#home').addEventListener('click',e=>{e.preventDefault();$('#chat').classList.remove('open');history.replaceState(null,'',location.pathname+location.search);scrollTo({top:0,behavior:'smooth'})});
 let tipPause=false;$('#tipBtn').onclick=()=>{tipPause=!tipPause;$('#tipIco').setAttribute('d',tipPause?'M8 5l11 7-11 7z':'M9 6v12M15 6v12');$('#tipBtn').setAttribute('aria-label',tipPause?'Continuar':'Pausar')};
 setInterval(()=>{if(tipPause)return;tipI++;$('#biaTip').textContent=t('tips')[tipI%4]},8000);
 
