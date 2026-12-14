@@ -30,6 +30,10 @@ header .wrap{display:flex;align-items:center;gap:16px;height:64px}
 nav{margin-left:auto;display:flex;gap:4px;align-items:center}
 nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px}
 nav a:hover{background:#ffffff1f}
+nav a{position:relative;transition:background .2s,color .2s}
+nav a.on{color:var(--y);background:#ffffff14}
+nav a.on:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:3px;background:var(--y)}
+.hbar{position:absolute;left:0;bottom:0;height:3px;background:var(--y);width:0;transition:width .1s linear}
 .lang{display:flex;border:1px solid #ffffff55;border-radius:999px;overflow:hidden}
 .lang button{background:none;border:0;color:#fff;padding:8px 12px;min-height:40px;font-weight:700;font-size:14px}
 .lang button[aria-pressed=true]{background:var(--y);color:#0d1f17}
@@ -310,6 +314,8 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
  .mnav button{background:none;border:0;color:#cfe0d5;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;min-height:50px;padding:4px 2px}
  .mnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .mnav button.ai{color:var(--y)}
+ .mnav button.on{color:#fff;background:#ffffff14;border-radius:12px}
+ .mnav button.on svg{stroke:var(--y)}
  .fab{display:none}
  body{padding-bottom:72px}
  .filters{top:auto}
@@ -325,18 +331,18 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 <header><div class="wrap">
   <div class="logo">b<i>.</i>IA<small data-t="tag"></small></div>
   <nav>
-    <a href="#jogos" data-t="navGames"></a>
+    <a href="#jogos" data-go="list" data-t="navGames"></a>
     <a href="#jogos" data-go="cal" data-t="navCal"></a>
     <a href="#jogos" data-go="grp" data-t="navGroups"></a>
     <a href="#classificacao" data-t="navRes"></a>
     <a href="#meus" data-t="navMine"></a>
-    <a href="#historia" data-t="navIdols"></a>
     <a href="#como" data-t="navHow"></a>
+    <a href="#historia" data-t="navIdols"></a>
     <div class="lang" role="group" aria-label="Idioma / Language">
       <button data-l="pt" aria-pressed="true">PT</button><button data-l="en" aria-pressed="false">EN</button>
     </div>
   </nav>
-</div></header>
+</div><div class="hbar" id="hbar"></div></header>
 
 <section class="hero"><div class="wrap">
   <div>
@@ -814,7 +820,17 @@ function render(){
   $('#onlyFav').setAttribute('aria-pressed',onlyFav);
   renderMine();renderRes();
 }
-function setView(v){view=v;render()}
+function setView(v){view=v;render();spy()}
+let spyT=0;
+function spy(){
+  const ids=['jogos','classificacao','meus','como','historia'];let cur='';
+  for(const id of ids){const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=110)cur=id}
+  $$('nav a').forEach(a=>{const h=(a.getAttribute('href')||'').slice(1);a.classList.toggle('on',h==cur&&(h!='jogos'||a.dataset.go==view));a.toggleAttribute('aria-current',a.classList.contains('on'))});
+  $$('.mnav [data-m]').forEach(b=>{const k=b.dataset.m;b.classList.toggle('on',k=='chat'?false:k=='cal'?cur=='jogos'&&view=='cal':k=='jogos'?cur=='jogos'&&view!='cal':k==cur)});
+  const mx=document.documentElement.scrollHeight-innerHeight;$('#hbar').style.width=(mx>0?Math.min(100,scrollY/mx*100):0)+'%';
+}
+addEventListener('scroll',()=>{if(spyT)return;spyT=requestAnimationFrame(()=>{spyT=0;spy()})},{passive:true});
+addEventListener('resize',spy);
 function applyLang(){
   document.documentElement.lang=L=='pt'?'pt-BR':'en';
   $$('[data-t]').forEach(e=>{const v=t(e.dataset.t);if(typeof v=='string')e.textContent=v});
@@ -923,6 +939,7 @@ function showSugg(){log.querySelectorAll('.sg').forEach(x=>x.remove());const d=d
 $$('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;st.set('bia-lang',L);applyLang()});
 $$('.tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $$('[data-go]').forEach(a=>a.addEventListener('click',()=>setView(a.dataset.go)));
+spy();
 Object.values(F).forEach(e=>e.addEventListener('input',render));
 $('#clear').onclick=()=>{Object.values(F).forEach(e=>e.value='');onlyFav=false;render()};
 $('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
