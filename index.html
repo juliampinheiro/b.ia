@@ -74,36 +74,48 @@ nav a:hover{background:#ffffff1f}
 .idols{background:var(--g2);color:#fff;padding:52px 0 56px;position:relative;overflow:hidden}
 .idols h2{font-size:clamp(38px,5vw,64px)}
 .idols .sub{margin:10px 0 28px;opacity:.85;max-width:60ch;font-size:17px}
-.icards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media(max-width:1100px){.icards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.icards{grid-template-columns:minmax(0,1fr)}}
-.ic:nth-child(4){background:linear-gradient(160deg,#f2f2f2,#c9d3cc);color:#0d1f17}
-.h3i{font-size:clamp(32px,4vw,48px);margin-top:48px}
-.tline{list-style:none;margin:0;padding:8px 0 16px;display:flex;gap:14px;scroll-snap-type:x mandatory}
-.tline li{flex:0 0 min(250px,78vw);scroll-snap-align:start;position:relative;padding:22px 16px 16px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff26}
-.tline li:before{content:'';position:absolute;left:16px;top:-1px;width:44px;height:5px;border-radius:0 0 4px 4px;background:var(--y)}
-.tline li.dark{background:#00000033;border-color:#ff6b6b55}.tline li.dark:before{background:#ff6b6b}
-.tline b{display:block;font:900 40px/1 var(--d);color:var(--y)}
-.tline li.dark b{color:#ff8d8d}
-.tline h4{margin:8px 0 6px;font-size:17px;line-height:1.25}
-.tline p{margin:0;font-size:14.5px;opacity:.85}
-.tnav{display:flex;gap:8px;justify-content:flex-end;margin-top:-4px}
-.tnav button{width:44px;height:44px;border-radius:12px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;font-size:20px}
-.ic{position:relative;border-radius:24px;padding:22px 22px 24px;min-height:380px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
-.ic:nth-child(1){background:linear-gradient(160deg,#ffe94d,#ffc400);color:#0d1f17}
-.ic:nth-child(2){background:linear-gradient(160deg,#16b56a,#06703f)}
-.ic:nth-child(3){background:linear-gradient(160deg,#3d6bff,#1a2f9e)}
-.ic .big{position:absolute;right:-8px;top:-34px;font:900 clamp(190px,22vw,260px)/1 var(--d);z-index:-1;color:transparent;-webkit-text-stroke:3px currentColor;opacity:.35}
-.ic svg{position:absolute;left:14px;top:18px;width:150px;height:170px;z-index:-1;opacity:.95}
-.ic .role{font-weight:700;font-size:14px;opacity:.85}
-.ic h3{font-size:clamp(46px,5vw,62px);margin:2px 0 14px}
-.ic dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
-.ic dt{font:900 40px/1 var(--d)}
-.ic dd{margin:4px 0 0;font-size:14px;line-height:1.35;opacity:.92}
-.ic .tl{display:flex;gap:4px;margin-top:16px}
-.ic .tl i{flex:1;height:8px;border-radius:9px;background:currentColor;opacity:.25}
-.ic .tl i.on{opacity:.95}
-.ic .tlab{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin-top:6px}
+.h3i{font-size:clamp(32px,4vw,48px);margin-top:56px}
+/* vertical timeline */
+.vt{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.vt:before{content:'';position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;border-radius:4px;background:linear-gradient(#ff6b6b 0 14%,var(--y) 14% 85%,#7fd8a8 85%)}
+.vt li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;margin-bottom:22px}
+.vt .ill{grid-column:2;justify-self:center;width:84px;height:84px;border-radius:50%;background:#062e1f;border:3px solid var(--y);display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 0 0 6px var(--g2)}
+.vt .ill svg{width:52px;height:52px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.vt .cd{grid-row:1;background:#ffffff12;border:1px solid #ffffff26;border-radius:18px;padding:16px 18px}
+.vt li:nth-child(odd) .cd{grid-column:1;text-align:end}
+.vt li:nth-child(even) .cd{grid-column:3}
+.vt b{display:block;font:900 40px/1 var(--d);color:var(--y)}
+.vt h4{margin:6px 0 4px;font-size:18px;line-height:1.25}
+.vt p{margin:0;font-size:15px;opacity:.88}
+.vt li.dark .ill{border-color:#ff6b6b;background:#2a0f12}
+.vt li.dark b{color:#ff8d8d}
+.vt li.dark .cd{background:#00000040;border-color:#ff6b6b55}
+@media(max-width:760px){
+ .vt:before{left:38px}
+ .vt li{grid-template-columns:76px minmax(0,1fr);gap:12px}
+ .vt .ill{grid-column:1;width:68px;height:68px}
+ .vt .ill svg{width:42px;height:42px}
+ .vt li:nth-child(odd) .cd,.vt li:nth-child(even) .cd{grid-column:2;text-align:start}
+ .vt b{font-size:32px}}
+/* players */
+.pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
+@media(max-width:900px){.pls{grid-template-columns:minmax(0,1fr)}}
+.pl{background:#fff;color:#0d1f17;border-radius:24px;overflow:hidden;display:grid;grid-template-columns:170px minmax(0,1fr)}
+@media(max-width:520px){.pl{grid-template-columns:minmax(0,1fr)}}
+.pl .jw{background:linear-gradient(160deg,#0a8a52,#04432a);display:grid;place-items:center;padding:18px 10px}
+.pl .jw svg{width:140px;height:140px;filter:drop-shadow(0 8px 14px #0006)}
+@media(max-width:520px){.pl .jw svg{width:120px;height:120px}}
+.pl .bd{padding:20px 22px 22px}
+.pl .rl{font-size:13px;font-weight:700;color:#0a8a52}
+.pl h4{font:900 44px/1 var(--d);text-transform:uppercase;margin:2px 0 8px}
+.pl .bio{margin:0 0 14px;font-size:15px;color:#33463c}
+.pl dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 14px}
+.pl dt{font:900 40px/1 var(--d);color:#0a8a52}
+.pl dd{margin:4px 0 0;font-size:13.5px;line-height:1.35;color:#53665c}
+.pl .cups{display:flex;flex-wrap:wrap;gap:6px}
+.pl .cups span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:#eef3ef;color:#8a9a90}
+.pl .cups span.on{background:#ffdf00;color:#0d1f17}
+.pl .ct{font-size:12.5px;color:#53665c;margin:0 0 6px;font-weight:600}
 /* my games */
 .mine{border-top:1px solid var(--line)}
 .mine .wrap{padding-top:44px;padding-bottom:48px}
@@ -460,11 +472,10 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 <section class="idols" id="historia"><div class="wrap">
   <h2 data-t="hiT"></h2>
   <p class="sub" data-t="hiS"></p>
-  <ol class="tline scroll" id="tline"></ol>
-  <div class="tnav"><button id="tp" aria-label="Anterior">‹</button><button id="tn" aria-label="Próximo">›</button></div>
+  <ol class="vt" id="tline"></ol>
   <h3 class="h3i" id="idolas" data-t="idT"></h3>
   <p class="sub" data-t="idS"></p>
-  <div class="icards" id="icards"></div>
+  <div class="pls" id="icards"></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -638,24 +649,34 @@ const KO_TEAMS={
 // =====================================================
 M.forEach(m=>{if(KO_TEAMS[m.n]){m.a=KO_TEAMS[m.n][0];m.b=KO_TEAMS[m.n][1]}});
 
-const POSE=[
- '<circle cx="75" cy="24" r="13"/><path d="M72 42L62 90M70 52L40 64M70 52L104 44M62 90L42 128L30 160M62 90L104 114L136 104"/><circle cx="148" cy="110" r="10"/>',
- '<circle cx="80" cy="34" r="13"/><circle cx="96" cy="8" r="9"/><path d="M78 50L75 98M78 56L48 34M78 56L110 42M75 98L55 134L60 166M75 98L100 126L95 162"/>',
- '<circle cx="75" cy="26" r="13"/><path d="M75 42L72 92M75 50L44 14M75 50L108 16M72 92L50 128L34 152M72 92L96 126L100 166"/>'];
 const ID=[
  {n:"10",name:"Marta",cups:[2003,2007,2011,2015,2019,2023],
-  pt:{role:"Atacante · a Rainha",s:[["17","gols em Copas do Mundo, recorde entre homens e mulheres"],["6×","eleita a melhor jogadora do mundo pela FIFA"]]},
-  en:{role:"Forward · the Queen",s:[["17","World Cup goals, the record for men or women"],["6×","FIFA World Player of the Year"]]}},
+  pt:{role:"Atacante · a Rainha",bio:"Nascida em Dois Riachos (AL), começou jogando com os meninos da cidade e virou a maior artilheira da história das Copas.",s:[["17","gols em Copas, recorde entre homens e mulheres"],["6×","eleita a melhor jogadora do mundo"]]},
+  en:{role:"Forward · the Queen",bio:"Born in Dois Riachos, Alagoas, she started out playing with the local boys and became the all-time top scorer in World Cup history.",s:[["17","World Cup goals, the record for men or women"],["6×","named the world's best player"]]}},
  {n:"8",name:"Formiga",cups:[1995,1999,2003,2007,2011,2015,2019],
-  pt:{role:"Volante · a incansável",s:[["7","Copas do Mundo disputadas, recorde"],["7","Olimpíadas, de 1996 a 2020"]]},
-  en:{role:"Midfielder · the tireless one",s:[["7","World Cups played, a record"],["7","Olympic Games, 1996 to 2020"]]}},
+  pt:{role:"Volante · a incansável",bio:"Jogou sete Copas seguidas, de 1995 a 2019. Ninguém, entre homens e mulheres, disputou tantas edições.",s:[["7","Copas do Mundo, recorde"],["7","Olimpíadas, de 1996 a 2020"]]},
+  en:{role:"Midfielder · the tireless one",bio:"She played seven straight World Cups, from 1995 to 2019. No player, man or woman, has played more.",s:[["7","World Cups, a record"],["7","Olympic Games, 1996 to 2020"]]}},
  {n:"11",name:"Cristiane",cups:[2003,2007,2011,2015,2019],
-  pt:{role:"Atacante · a artilheira",s:[["11","gols em Copas do Mundo"],["3","gols num só jogo aos 34 anos, contra a Jamaica em 2019"]]},
-  en:{role:"Forward · the finisher",s:[["11","World Cup goals"],["3","goals in one match at 34, against Jamaica in 2019"]]}}];
-ID.push({n:"7",name:"Sissi",cups:[1999],
-  pt:{role:"Meia · a pioneira",s:[["7","gols na Copa de 1999, artilheira do torneio"],["3º","lugar do Brasil em 1999, primeira medalha em Copas"]]},
-  en:{role:"Midfielder · the pioneer",s:[["7","goals at the 1999 World Cup, joint top scorer"],["3rd","place for Brazil in 1999, its first World Cup medal"]]}});
-POSE.push(POSE[0]);
+  pt:{role:"Atacante · a artilheira",bio:"Faro de gol em cinco Copas. Em 2019, aos 34 anos, fez três gols num só jogo contra a Jamaica.",s:[["11","gols em Copas do Mundo"],["3","gols num jogo aos 34 anos"]]},
+  en:{role:"Forward · the finisher",bio:"A goal-scorer across five World Cups. In 2019, aged 34, she hit a hat-trick against Jamaica.",s:[["11","World Cup goals"],["3","goals in one game, aged 34"]]}},
+ {n:"10",name:"Sissi",cups:[1999],
+  pt:{role:"Meia · a pioneira",bio:"Camisa 10 da seleção nos anos 90, foi artilheira da Copa de 1999 e levou o Brasil à sua primeira medalha em Copas.",s:[["7","gols na Copa de 1999, artilheira"],["3º","lugar em 1999, primeira medalha"]]},
+  en:{role:"Midfielder · the pioneer",bio:"Brazil's number 10 in the 1990s, she was top scorer at the 1999 World Cup and led Brazil to its first World Cup medal.",s:[["7","goals at the 1999 World Cup, top scorer"],["3rd","place in 1999, a first medal"]]}}];
+const BALL='<circle cx="32" cy="32" r="13"/><path d="M32 25l6 4.4-2.3 7.1h-7.4L26 29.4z"/>';
+const ICO=[
+ BALL+'<circle cx="32" cy="32" r="24" stroke="#ff8d8d"/><path d="M15 15l34 34" stroke="#ff8d8d"/>',
+ '<path d="M18 8h20l8 8v40H18z"/><path d="M38 8v8h8M24 26h16M24 33h16M24 40h10"/><path d="M38 40l12 12M50 40L38 52" stroke="#ff8d8d"/>',
+ '<rect x="18" y="30" width="28" height="22" rx="3"/><path d="M24 30v-8a9 9 0 0 1 17-4"/><path d="M32 38v6M48 12l4-4M52 20h5M44 8V3"/>',
+ '<circle cx="24" cy="38" r="11"/><path d="M33 31h20v9H33M24 38h.1M14 18l5 7M24 14v7M34 18l-5 7"/>',
+ '<circle cx="32" cy="32" r="20"/><path d="M12 32h40M32 12c-9 11-9 29 0 40M32 12c9 11 9 29 0 40"/>',
+ '<path d="M22 6l10 18 10-18"/><circle cx="32" cy="40" r="15" fill="#cd7f32" stroke="#fff"/><path d="M28 36h7l-4 5a4 4 0 1 1-4 3"/>',
+ '<path d="M22 6l10 18 10-18"/><circle cx="32" cy="40" r="15" fill="#b8c2c9" stroke="#fff"/><path d="M28 36a4 4 0 0 1 8 1c0 3-8 6-8 9h8"/>',
+ '<path d="M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 44.8 16.8 52.8l2.9-16.9-12.3-12 17-2.5z" fill="#ffdf00" stroke="#ffdf00"/>',
+ '<path d="M20 8h24v12a12 12 0 0 1-24 0z"/><path d="M20 12h-7a7 7 0 0 0 7 9M44 12h7a7 7 0 0 1-7 9M32 32v10M22 56h20l-2-8H24z"/><path d="M29 14h6" stroke="#b8c2c9"/>',
+ '<path d="M32 58s-16-17-16-30a16 16 0 0 1 32 0c0 13-16 30-16 30z"/><circle cx="32" cy="28" r="6" fill="#ffdf00" stroke="#ffdf00"/>',
+ '<path d="M20 8h24v12a12 12 0 0 1-24 0z" fill="#ffdf00" stroke="#ffdf00"/><path d="M20 12h-7a7 7 0 0 0 7 9M44 12h7a7 7 0 0 1-7 9M32 32v10M22 56h20l-2-8H24z"/>',
+ '<ellipse cx="32" cy="40" rx="26" ry="12"/><ellipse cx="32" cy="38" rx="14" ry="5" fill="#0a8a52" stroke="#7fd8a8"/><path d="M6 40V26c8-6 44-6 52 0v14M14 22V12M50 22V12M14 12l-3-3M50 12l3-3"/>'];
+const JERSEY=(n,name)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M38 12L58 8q2 6 4 0l20 4 26 20-12 18-12-8v76H36V42l-12 8-12-18z" fill="#ffdf00" stroke="#0d1f17" stroke-width="2" stroke-linejoin="round"/><path d="M58 8q2 8 4 0" fill="none" stroke="#0a8a52" stroke-width="4"/><path d="M14 34l10 14M106 34l-10 14" stroke="#0a8a52" stroke-width="5"/><text x="60" y="44" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="13" fill="#0a8a52">${name.toUpperCase()}</text><text x="60" y="94" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="50" fill="#0a8a52">${n}</text></svg>`;
 const HI=[
  ["1941",1,"Proibido por lei","Um decreto-lei de 14 de abril proíbe as mulheres de praticar esportes \"incompatíveis com sua natureza\". O futebol entra na lista.","Banned by law","A decree of 14 April bars women from sports \"incompatible with their nature\". Football is on the list."],
  ["1965",1,"Proibição reforçada","Na ditadura militar, o futebol aparece de forma explícita na lista de esportes vetados para mulheres.","Ban tightened","Under the military dictatorship, football is named outright among the sports banned for women."],
@@ -669,15 +690,13 @@ const HI=[
  ["2024",0,"A Copa vem para cá","A FIFA escolhe o Brasil como sede da Copa de 2027, a primeira na América do Sul.","The Cup comes home","FIFA picks Brazil to host 2027, the first Women's World Cup in South America."],
  ["2025",0,"Nona Copa América","Com dois gols de Marta na final, o Brasil bate a Colômbia nos pênaltis e chega ao 9º título.","Ninth Copa América","With two Marta goals in the final, Brazil beats Colombia on penalties for its 9th title."],
  ["2027",0,"Copa em casa","De 24 de junho a 25 de julho, oito cidades brasileiras recebem o mundo.","A home World Cup","From 24 June to 25 July, eight Brazilian cities host the world."]];
-function renderHist(){$('#tline').innerHTML=HI.map(h=>{const o=L=='pt'?0:2;return `<li class="${h[1]?'dark':''}"><b>${h[0]}</b><h4>${h[2+o]}</h4><p>${h[3+o]}</p></li>`}).join('')}
+function renderHist(){$('#tline').innerHTML=HI.map((h,i)=>{const o=L=='pt'?0:2;return `<li class="${h[1]?'dark':''}"><div class="ill"><svg viewBox="0 0 64 64" aria-hidden="true">${ICO[i]}</svg></div><div class="cd"><b>${h[0]}</b><h4>${h[2+o]}</h4><p>${h[3+o]}</p></div></li>`}).join('')}
 const YRS=[1995,1999,2003,2007,2011,2015,2019,2023];
 function renderIdols(){
-  $('#icards').innerHTML=ID.map((p,i)=>{const x=p[L];return `<article class="ic"><span class="big" aria-hidden="true">${p.n}</span>
-   <svg viewBox="0 0 160 175" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" style="opacity:.28">${POSE[i]}</svg>
-   <div class="role">${x.role}</div><h3>${p.name}</h3>
+  $('#icards').innerHTML=ID.map(p=>{const x=p[L];return `<article class="pl"><div class="jw">${JERSEY(p.n,p.name)}</div><div class="bd">
+   <div class="rl">${x.role}</div><h4>${p.name}</h4><p class="bio">${x.bio}</p>
    <dl>${x.s.map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl>
-   <div class="tl" title="${L=='pt'?'Copas disputadas':'World Cups played'}">${YRS.map(y=>`<i class="${p.cups.includes(y)?'on':''}"></i>`).join('')}</div>
-   <div class="tlab"><span>1995</span><span>${L=='pt'?'Copas disputadas':'World Cups played'}</span><span>2023</span></div></article>`}).join('');
+   <p class="ct">${L=='pt'?'Copas disputadas':'World Cups played'}</p><div class="cups">${YRS.map(y=>`<span class="${p.cups.includes(y)?'on':''}">${y}</span>`).join('')}</div></div></article>`}).join('');
 }
 let L='pt',view='list',fav=new Set(),onlyFav=false;
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -930,7 +949,7 @@ $('#cities').addEventListener('keydown',e=>{const c=e.target.closest('.city');if
 $('#fab').onclick=()=>{const c=$('#chat');c.classList.toggle('open');if(c.classList.contains('open'))$('#ci').focus()};
 $('#xchat').onclick=()=>$('#chat').classList.remove('open');
 $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(!v)return;say(v,'u');$('#ci').value='';answer(v)});
-$('#tp').onclick=()=>$('#tline').scrollBy({left:-270,behavior:'smooth'});$('#tn').onclick=()=>$('#tline').scrollBy({left:270,behavior:'smooth'});
+
 $('#openCard').addEventListener('click',()=>{Object.values(F).forEach(e=>e.value='');F.num.value=1;setView('list')});
 setInterval(tick,60000);
 let tipPause=false;$('#tipBtn').onclick=()=>{tipPause=!tipPause;$('#tipIco').setAttribute('d',tipPause?'M8 5l11 7-11 7z':'M9 6v12M15 6v12');$('#tipBtn').setAttribute('aria-label',tipPause?'Continuar':'Pausar')};
