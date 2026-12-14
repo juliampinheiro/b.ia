@@ -59,9 +59,12 @@ nav a:hover{background:#ffffff1f}
 .city text{fill:#fff;font:700 12.5px Inter;paint-order:stroke;stroke:#032a1b;stroke-width:3.5px}
 .city:hover circle.dot,.city.on circle.dot{r:9}
 .city.on text{fill:var(--y)}
-@media (prefers-reduced-motion:no-preference){.ring{animation:pulse 2.4s ease-out infinite}.trophy{animation:float 6s ease-in-out infinite}}
-@keyframes pulse{0%{r:7;opacity:.8}100%{r:20;opacity:0}}
-@keyframes float{50%{transform:translateY(-6px)}}
+.ring,.tfl{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.ring{-webkit-animation:pulse 2.4s ease-out infinite;animation:pulse 2.4s ease-out infinite}.tfl{-webkit-animation:float 6s ease-in-out infinite;animation:float 6s ease-in-out infinite}}
+@-webkit-keyframes pulse{0%{-webkit-transform:scale(1);opacity:.8}100%{-webkit-transform:scale(2.8);opacity:0}}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.8);opacity:0}}
+@-webkit-keyframes float{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(-6px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .maphint{position:absolute;left:18px;bottom:14px;font-size:13px;opacity:.85}
 /* bia bubble */
 .bia{display:flex;gap:14px;align-items:flex-start;margin-top:26px;padding:14px 16px;border-radius:18px;max-width:560px}
@@ -344,7 +347,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
         <filter id="soft"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <path class="land" id="land"/>
-      <g class="trophy" transform="translate(140 52) scale(1.12)">
+      <g class="trophy" transform="translate(140 52) scale(1.12)"><g class="tfl">
         <ellipse cx="0" cy="186" rx="64" ry="9" fill="#00000055"/>
         <path d="M-40 150H40L48 180H-48Z" fill="url(#mal)"/>
         <rect x="-42" y="148" width="84" height="6" rx="2" fill="url(#gold)"/>
@@ -360,7 +363,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
         <circle cx="0" cy="22" r="21" fill="url(#ballg)"/>
         <path d="M0 10l8 6-3 9h-10l-3-9zM-8 16l-11-2M8 16l11-2M5 25l6 9M-5 25l-6 9M0 10V2" fill="none" stroke="#9a6d00" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="-7" cy="14" r="5" fill="#fff" opacity=".5"/>
-      </g>
+      </g></g>
       <g id="cities"></g>
     </svg>
     <div class="maphint" data-t="mapHint"></div>
