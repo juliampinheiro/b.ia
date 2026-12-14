@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>b.IA · Copa 2027</title>
 <meta name="claude:search" content="Guia bilíngue de fã (português e inglês) da Copa do Mundo Feminina de 2027 no Brasil, com tabela dos 64 jogos filtrável por seleção, número do jogo, data, cidade-sede, grupo e fase. Abre com um pôster noturno de estádio, mapa do Brasil em vidro líquido com as oito sedes e uma taça dourada ilustrada no centro, uma linha do tempo da história do futebol feminino no Brasil (da proibição de 1941 à Copa de 2027) e cartazes das ídolas Marta, Formiga, Cristiane e Sissi em números, visão de calendário, grupos, um destaque para o jogo de abertura com contagem regressiva, classificação dos grupos e resultados, uma área Meus jogos com os jogos fixados no calendário e num mapa com o roteiro entre cidades e espaços para anúncios. Parecido com um app de tabela de campeonato ou guia do torcedor.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M35.9%205.5L37.6%209.0L38.2%2011.5L40.3%2013.3L43.2%2013.0L46.4%2015.1L49.9%2015.7L54.7%2016.9L59.4%2019.0L60.0%2021.7L59.9%2023.2L58.7%2025.5L56.8%2027.3L54.7%2030.2L54.0%2033.1L53.7%2037.0L52.1%2040.7L51.1%2043.1L47.9%2044.6L45.4%2045.4L43.1%2046.0L40.3%2048.6L40.2%2052.5L38.2%2056.1L35.3%2057.8L33.3%2059.9L33.0%2058.3L30.3%2056.1L27.3%2054.9L29.6%2052.0L31.0%2050.6L31.6%2048.2L32.0%2046.0L30.3%2044.0L27.0%2043.3L27.3%2038.8L26.4%2036.7L23.5%2034.9L23.1%2031.4L20.2%2030.2L16.2%2027.3L14.3%2025.8L10.9%2027.3L5.9%2025.2L4.0%2022.2L5.3%2019.1L9.5%2017.6L9.6%2013.0L10.3%209.8L13.8%208.7L13.9%209.8L18.1%208.7L18.9%205.9L19.8%205.8L22.8%204.1L24.0%205.4L24.4%207.7L26.7%209.2L29.6%208.8L32.4%208.4L34.6%208.2Z%22%20fill%3D%22%23ffdf00%22%20stroke%3D%22%230a8a52%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2247.9%22%20cy%3D%2244.4%22%20r%3D%224.5%22%20fill%3D%22%230a8a52%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -964,7 +965,7 @@ const SB_URL='https://znsahvufdmqucnnmyrlc.supabase.co',SB_KEY='sb_publishable_x
 let sb=null,user=null,syncT=0,pulling=false;
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
-async function push(){if(!user)return;try{await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()})}catch(e){}}
+async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
 async function pull(){if(!user)return;pulling=true;try{const{data}=await sb.from('profiles').select('lang,fav_matches').eq('user_id',user.id).maybeSingle();
   if(data){(data.fav_matches||[]).forEach(n=>fav.add(n));if(data.lang&&data.lang!=L){L=data.lang}}
   try{localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-lang',L)}catch(e){}
@@ -986,6 +987,8 @@ $('#lg').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;lg
     if(error){lgMsg(t('lgErr')+' ('+error.message+')',1);return}
     $('#lgSent').textContent=t('lgSentT')(email);lgStep(2);return}
 });
+{const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
+  if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user)pull()}).catch(()=>acctUI());
   sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was)pull()})}
 else acctUI();
