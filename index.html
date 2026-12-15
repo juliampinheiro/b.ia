@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-ads="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -231,6 +231,8 @@ nav a.on:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;heig
 .lgm{font-weight:600;color:#0a8a52!important;min-height:1.2em}
 .lgm.err{color:#c0392b!important}
 @media(max-width:720px){.acct{padding:0 10px;font-size:13px;max-width:120px}.acct.on span{display:none}.acct.on{padding:0 6px}}
+/* Anúncios: para religar, troque data-ads="off" por data-ads="on" na tag <html> */
+[data-ads=off] .ad{display:none!important}
 .ad{display:grid;place-items:center;text-align:center;border:1.5px dashed light-dark(#a9bfb1,#2f5541);border-radius:14px;color:var(--mute);font-size:13px;background:repeating-linear-gradient(45deg,transparent 0 10px,light-dark(#eef3ef,#0c1d15) 10px 20px)}
 .ad b{display:block;font-size:12px;letter-spacing:.02em;color:var(--mute);font-weight:600}
 .ad.lb{height:90px;margin:24px 0}
@@ -836,7 +838,7 @@ function renderList(list){
   let i=0;
   $('#vList').innerHTML=Object.entries(by).map(([d,ms])=>{
     const ad=(++i%4==0)?`<div class="ad lb" style="height:100px;margin:14px 0"><div><b>${t('ad')}</b>${L=='pt'?'anúncio no meio da lista':'in-feed ad'}</div></div>`:'';
-    return `<section class="day"><h3>${dfmt(d)}<small>${t('games')(ms.length)}</small></h3>${ms.map(card).join('')}</section>${ad}`}).join('');
+    return `<section class="day"><h3>${dfmt(d)}<small>${t('games')(ms.length)}</small></h3>${ms.map(m=>card(m)).join('')}</section>${ad}`}).join('');
 }
 function renderCal(list){$('#vCal').innerHTML=calHTML(list,1)}
 function calHTML(list,main){
