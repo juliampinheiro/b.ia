@@ -290,6 +290,18 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 .step b{display:block;font:900 44px/1 var(--d);color:var(--y)}
 .step h3{font-size:18px;margin:8px 0 6px}
 .step p{margin:0;font-size:14.5px;opacity:.9}
+.tieb{margin-top:16px;border-top:1px solid #ffffff2e;padding-top:14px}
+.tieb summary{cursor:pointer;font-weight:800;color:var(--y);list-style:none;display:flex;align-items:center;gap:8px;min-height:32px}
+.tieb summary::-webkit-details-marker{display:none}
+.tieb summary::before{content:"+";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--y);color:#03261a;font-weight:900}
+.tieb[open] summary::before{content:"−"}
+.tieb p{margin:10px 0 0;font-size:14.5px;color:#e4efe8}
+.tbl{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:860px){.tbl{grid-template-columns:1fr}}
+.tbl li{background:#ffffff12;border:1px solid #ffffff24;border-radius:14px;padding:12px 14px}
+.tbl b{display:block;color:var(--y);font-size:15px;margin-bottom:4px}
+.tbl span{font-size:14px;line-height:1.45;color:#e4efe8}
+.tieb p.tbf{font-size:12.5px;color:#9fbfae}
 .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin-top:12px;background:#ffffff22}
 .bar i{display:block;background:var(--y)}
 footer{background:#041c12;color:#cfe0d5;font-size:14px}
@@ -419,6 +431,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
   <div class="steps" id="steps"></div>
   <div class="bar" aria-hidden="true"><i style="width:75%"></i><i style="width:12.5%;background:#7fd8a8"></i><i style="width:6.25%;background:#9db8ff"></i><i style="width:6.25%;background:#fff"></i></div>
   <p class="note" style="color:#cfe0d5" data-t="barNote"></p>
+  <details class="tieb"><summary data-t="tbT"></summary><div id="tbBody"></div></details>
 </div>
   <div class="tip"><span class="av">b.</span><div><span class="tl" data-t="tipL"></span><p id="biaTip"></p></div><button id="tipBtn" aria-label="Pausar"><svg viewBox="0 0 24 24"><path id="tipIco" d="M9 6v12M15 6v12"/></svg></button></div>
 </div></section>
@@ -531,6 +544,7 @@ sideT:"Monte sua Copa",sideP:"Toque na estrela de um jogo para guardar em Meus j
 disclaimer:"Site de fã, sem ligação com a FIFA. Datas e cidades vêm da tabela oficial divulgada em agosto de 2026; horários são previstos e podem mudar. Confira sempre o site oficial antes de comprar ingresso.",
 howT:"Como funciona a Copa, em 4 passos",
 steps:[["32","seleções, 8 grupos","Cada grupo tem 4 seleções. Todas jogam contra todas: 3 jogos para cada."],["2","passam por grupo","As duas primeiras de cada grupo vão para as oitavas. Vitória vale 3 pontos, empate 1."],["16","no mata-mata","Das oitavas em diante, quem perde vai para casa. Empate vai para prorrogação e pênaltis."],["25/7","final no Maracanã","As semis são em São Paulo e no Rio. A final é no Maracanã, no dia 25 de julho."]],
+tbT:"Empate em pontos? Veja os critérios de desempate",tbI:"Se duas ou mais seleções do mesmo grupo terminarem com os mesmos pontos, a ordem é decidida assim:",tbS:[["Confronto direto","Só os jogos entre as seleções empatadas contam: 1) mais pontos, 2) melhor saldo de gols, 3) mais gols marcados. Se ainda sobrar empate, repete esses três critérios só entre as que continuam empatadas."],["Todos os jogos do grupo","4) melhor saldo de gols, 5) mais gols marcados, 6) menos cartões (fair play): amarelo −1, vermelho por dois amarelos −3, vermelho direto −4, amarelo + vermelho direto −5."],["Ranking FIFA","7) melhor posição no ranking mundial feminino da FIFA mais recente. Se ainda empatar, vale o ranking anterior, e assim por diante."]],tbF:"Fonte: Regulamento da Copa do Mundo Feminina 2027, artigo 13.1. A tabela de classificação do b.IA já segue essa ordem.",
 barNote:"Dos 64 jogos: 48 na fase de grupos, 8 nas oitavas, 4 nas quartas e 4 nas semis, 3º lugar e final.",
 foot1:"Guia independente de fã para a Copa do Mundo Feminina 2027.",foot2:"Protótipo. Os espaços de anúncio e o chat são demonstração.",
 ask:"Pergunte à b.IA",chatT:"b.IA, sua amiga da Copa",chatSub:"Respostas a partir da tabela oficial",sugg:"Sugestões",send:"Enviar",ph:"Ex.: quando o Brasil joga?",
@@ -556,6 +570,7 @@ sideT:"Plan your Cup",sideP:"Tap a match's star to keep it in My matches. It is 
 disclaimer:"Fan site, not affiliated with FIFA. Dates and cities come from the official schedule released in August 2026; kick-off times are provisional. Always check the official site before buying tickets.",
 howT:"How the Cup works, in 4 steps",
 steps:[["32","teams, 8 groups","Each group has 4 teams. Everyone plays everyone: 3 matches each."],["2","advance per group","The top two of each group reach the round of 16. A win is 3 points, a draw 1."],["16","in the knockouts","From the round of 16 on, lose and you're out. Draws go to extra time and penalties."],["25/7","final at Maracanã","Semi-finals are in São Paulo and Rio. The final is at Maracanã on 25 July."]],
+tbT:"Level on points? See the tie-breakers",tbI:"If two or more teams in the same group finish level on points, the order is decided like this:",tbS:[["Head-to-head","Only the matches between the tied teams count: 1) most points, 2) best goal difference, 3) most goals scored. If teams are still level, these three are applied again to the remaining tied teams only."],["All group matches","4) best goal difference, 5) most goals scored, 6) fewest cards (fair play): yellow −1, red from two yellows −3, direct red −4, yellow + direct red −5."],["FIFA ranking","7) best position in the latest FIFA Women's World Ranking. If still level, the previous ranking is used, and so on."]],tbF:"Source: FIFA Women's World Cup 2027 Regulations, article 13.1. The b.IA standings already follow this order.",
 barNote:"Of the 64 matches: 48 in the group stage, 8 in the round of 16, 4 quarter-finals and 4 for semis, third place and final.",
 foot1:"Independent fan guide to the 2027 Women's World Cup.",foot2:"Prototype. Ad slots and chat are placeholders.",
 ask:"Ask b.IA",chatT:"b.IA, your Cup buddy",chatSub:"Answers from the official schedule",sugg:"Ideas",send:"Send",ph:"E.g. when does Brazil play?",
@@ -662,6 +677,13 @@ const RESULTS={
 };
 // Quando o mata-mata for definido, coloque os códigos das seleções: 49: ["BRA","DEN"]
 const KO_TEAMS={
+};
+// Desempate (só se precisar): pontos de conduta (cartões) por seleção, ex.: BRA: -3
+// amarelo -1 · vermelho por 2 amarelos -3 · vermelho direto -4 · amarelo + vermelho direto -5
+const FAIRPLAY={
+};
+// Último ranking FIFA feminino (posição), usado só no último critério de desempate: BRA: 8
+const RANKING={
 };
 // =====================================================
 M.forEach(m=>{if(KO_TEAMS[m.n]){m.a=KO_TEAMS[m.n][0];m.b=KO_TEAMS[m.n][1]}});
@@ -788,7 +810,20 @@ function table(g){
   M.filter(m=>m.g==g&&RESULTS[m.n]).forEach(m=>{const[x,y]=RESULTS[m.n],A=r[m.a],B=r[m.b];if(!A||!B)return;
     A.j++;B.j++;A.gp+=x;A.gc+=y;B.gp+=y;B.gc+=x;
     if(x>y){A.v++;B.d++;A.p+=3}else if(x<y){B.v++;A.d++;B.p+=3}else{A.e++;B.e++;A.p++;B.p++}});
-  return Object.values(r).sort((a,b)=>b.p-a.p||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp||tn(a.c).localeCompare(tn(b.c)));
+  return rankFIFA(Object.values(r),M.filter(m=>m.g==g&&RESULTS[m.n]));
+}
+// Regulamento art. 13.1: pontos > confronto direto (a-c) > confronto direto entre as que seguem empatadas > saldo, gols, conduta, ranking (d-g)
+function rankFIFA(rows,games){
+  const h2h=ts=>{const S=Object.fromEntries(ts.map(x=>[x.c,{p:0,sg:0,gp:0}]));
+    games.forEach(m=>{const A=S[m.a],B=S[m.b];if(!A||!B)return;const[x,y]=RESULTS[m.n];A.gp+=x;B.gp+=y;A.sg+=x-y;B.sg+=y-x;
+      if(x>y)A.p+=3;else if(x<y)B.p+=3;else{A.p++;B.p++}});return S};
+  const split=(ts,key)=>{const o=[];[...ts].sort((a,b)=>{const ka=key(a),kb=key(b);for(let i=0;i<ka.length;i++)if(kb[i]!=ka[i])return kb[i]-ka[i];return 0})
+    .forEach(x=>{const k=key(x).join();const l=o[o.length-1];if(l&&l.k==k)l.ts.push(x);else o.push({k,ts:[x]})});return o.map(z=>z.ts)};
+  const rk=c=>RANKING[c]?-RANKING[c]:-999;
+  const last=ts=>[...ts].sort((a,b)=>(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp||(FAIRPLAY[b.c]||0)-(FAIRPLAY[a.c]||0)||rk(b.c)-rk(a.c)||tn(a.c).localeCompare(tn(b.c)));
+  const tied=(ts,step)=>{if(ts.length<2)return ts;const H=h2h(ts),parts=split(ts,x=>[H[x.c].p,H[x.c].sg,H[x.c].gp]);
+    if(parts.length==1)return last(ts);return parts.flatMap(p=>p.length>1&&step<2?tied(p,step+1):last(p))};
+  return split(rows,x=>[x.p]).flatMap(p=>tied(p,1));
 }
 function renderRes(){
   $$('#rtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.rv==rview));
@@ -853,6 +888,7 @@ function applyLang(){
   document.documentElement.lang=L=='pt'?'pt-BR':'en';
   $$('[data-t]').forEach(e=>{const v=t(e.dataset.t);if(typeof v=='string')e.textContent=v});
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
+  $('#tbBody').innerHTML=`<p>${t('tbI')}</p><ol class="tbl">${t('tbS').map((x,i)=>`<li><b>${i+1}. ${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><p class="tbf">${t('tbF')}</p>`;
   $('#steps').innerHTML=t('steps').map(s=>`<div class="step glass"><b>${s[0]}</b><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
   $('#ci').placeholder=t('ph');
   $('#biaTip').textContent=t('tips')[tipI%4];
