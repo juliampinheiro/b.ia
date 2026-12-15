@@ -215,6 +215,22 @@ nav a.on:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;heig
 .tb .gl{all:unset;cursor:pointer;font:inherit}.tb .gl:hover{color:var(--g)}
 .tb .tm .code{min-width:38px;height:22px;font-size:11px}
 
+/* login */
+.acct{border:1px solid #ffffff55;background:#ffffff1a;color:#fff;border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.acct img{width:24px;height:24px;border-radius:50%}
+.acct.on{background:var(--y);color:#0d1f17;border-color:var(--y);padding-left:6px}
+.lgw{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:16px}
+.lg{position:relative;width:min(420px,100%);background:#fff;color:#0d1f17;border-radius:22px;padding:26px 22px 20px;display:grid;gap:12px;color-scheme:light}
+.lg h3{font-size:32px}
+.lg p{margin:0;color:#53665c}
+.lg ul{margin:0;padding-left:18px;color:#24382e;font-size:14.5px;display:grid;gap:4px}
+.lgx{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:26px;color:#0d1f17}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border:1px solid #c9d6cd;border-radius:12px;background:#fff;color:#0d1f17;font-weight:700;font-size:16px}
+.gbtn svg{width:22px;height:22px}
+.lgs{font-size:12.5px!important}
+.lgm{font-weight:600;color:#0a8a52!important;min-height:1.2em}
+.lgm.err{color:#c0392b!important}
+@media(max-width:720px){.acct{padding:0 10px;font-size:13px;max-width:120px}.acct.on span{display:none}.acct.on{padding:0 6px}}
 .ad{display:grid;place-items:center;text-align:center;border:1.5px dashed light-dark(#a9bfb1,#2f5541);border-radius:14px;color:var(--mute);font-size:13px;background:repeating-linear-gradient(45deg,transparent 0 10px,light-dark(#eef3ef,#0c1d15) 10px 20px)}
 .ad b{display:block;font-size:12px;letter-spacing:.02em;color:var(--mute);font-weight:600}
 .ad.lb{height:90px;margin:24px 0}
@@ -389,6 +405,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
     <a href="#classificacao" data-t="navRes"></a>
     <a href="#meus" data-t="navMine"></a>
     <a href="#historia" data-t="navIdols"></a>
+    <button class="acct" id="acct" hidden></button>
     <div class="lang" role="group" aria-label="Idioma / Language">
       <button data-l="pt" aria-pressed="true">PT</button><button data-l="en" aria-pressed="false">EN</button>
     </div>
@@ -546,6 +563,15 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
   <button data-m="classificacao"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="navRes"></span></button>
   <button data-m="chat" class="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>b.IA</span></button>
 </nav>
+<div class="lgw" id="lgw" hidden>
+  <div class="lg" role="dialog" aria-modal="true" aria-labelledby="lgT">
+    <button type="button" class="lgx" id="lgx" aria-label="Fechar">×</button>
+    <h3 id="lgT" data-t="lgT"></h3>
+    <div id="lgS1"><p data-t="lgP"></p><ul id="lgL"></ul><p style="margin-top:14px"><button type="button" class="gbtn" id="lgGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-t="lgG"></span></button></p><p class="lgs" data-t="lgSafe" style="margin-top:10px"></p></div>
+    <div id="lgS3" hidden><p id="lgWho"></p><p style="margin-top:14px"><button type="button" class="btn y" id="lgOut" data-t="lgOut"></button></p></div>
+    <p class="lgm" id="lgMsg" role="status"></p>
+  </div>
+</div>
 <button class="fab" id="fab"><span class="av">B</span><span data-t="ask"></span></button>
 <div class="chat" id="chat" role="dialog" aria-label="b.IA">
   <div class="top"><span class="av">B</span><b><span data-t="chatT"></span><small data-t="chatSub"></small></b><button id="xchat" aria-label="Fechar">×</button></div>
@@ -553,6 +579,7 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
   <form id="cf"><button type="button" class="sgb" id="sgb" data-t="sugg"></button><input id="ci" autocomplete="off"><button class="btn y" data-t="send"></button></form>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const T={
@@ -562,7 +589,7 @@ lead:"A Copa do Mundo Feminina 2027 explicada do jeito da Bia: os 64 jogos num l
 f1:"de junho a julho de 2027",f2:"seleções",f3:"jogos",f4:"cidades-sede",ctaBra:"Quando o Brasil joga?",ctaAll:"Ver todos os jogos",
 mapHint:"Toque numa cidade para ver os jogos de lá",ad:"Publicidade",secTitle:"Tabela de jogos",secSub:"Horários de Brasília. Times definidos no sorteio de 11/12/2026.",
 tList:"Lista",tCal:"Calendário",tGrp:"Grupos",fTeam:"Seleção",fNum:"Nº do jogo",fDate:"Data",fCity:"Cidade",fGroup:"Grupo",fStage:"Fase",
-all:"Todas",allM:"Todos",onlyFav:"★ Só meus jogos",navMine:"Meus jogos",navRes:"Classificação",opL:"Jogo de abertura · Jogo 1",opA:"Brasil",opB:"Nova Zelândia",opM:"Quinta, 24 de junho de 2027 · 15:00 · Maracanã, Rio de Janeiro",cdT:(d,h)=>`Faltam ${d} dias e ${h} horas`,cdL:"A Copa começou!",opV:"Ver na tabela",cdDays:"dias",cdHours:"horas",tipL:"Dica da Bia",kp:[["32","seleções"],["8","grupos de 4"],["64","jogos"],["8","cidades-sede"],["32","dias de Copa"],["3","vagas na repescagem"],["25/7","final no Maracanã"],["1ª","Copa feminina na América do Sul"]],rsT:"Classificação e resultados",rTab:"Classificação",rRes:"Resultados",rUpd:"Atualizado em",rNone:"Nenhum jogo disputado ainda. Os placares aparecem aqui assim que a bola rolar, a partir de 24 de junho.",rCols:["#","Seleção","J","V","E","D","SG","Pts"],rNote:"As duas primeiras de cada grupo (marcadas em verde) vão para as oitavas. Toque numa seleção ou num grupo para ver os jogos.",myT:"Meus jogos",myS:"Os jogos que você fixou com a estrela, no calendário e no mapa.",tMap:"Mapa",myE:"Você ainda não fixou nenhum jogo. Toque na estrela ☆ de um jogo na tabela para ele aparecer aqui.",myB:"Fixar os jogos do Brasil",myCl:"Limpar meus jogos",mS:["jogos fixados","cidades","primeiro jogo","dias de Copa"],route:"seu roteiro, na ordem das datas",lgCity:"cidade com jogos seus",lgOrd:"número oficial do jogo e data",clear:"Limpar filtros",games:n=>n+(n==1?" jogo":" jogos"),
+all:"Todas",allM:"Todos",onlyFav:"★ Só meus jogos",navMine:"Meus jogos",navRes:"Classificação",opL:"Jogo de abertura · Jogo 1",opA:"Brasil",opB:"Nova Zelândia",opM:"Quinta, 24 de junho de 2027 · 15:00 · Maracanã, Rio de Janeiro",cdT:(d,h)=>`Faltam ${d} dias e ${h} horas`,cdL:"A Copa começou!",lgIn:"Entrar",lgT:"Entrar na b.IA",lgP:"Entrar é opcional. Com a conta:",lgB:["Meus jogos aparecem no celular e no computador","Seu idioma fica salvo","Nada se perde se você limpar o navegador"],lgG:"Entrar com Google",lgSafe:"Usamos só seu nome, e-mail e foto do Google. Não postamos nada.",lgOut:"Sair",lgWhoT:e=>`Você entrou como ${e}. Meus jogos e o idioma ficam salvos na sua conta.`,lgErr:"Não deu certo. Tente de novo.",lgOff:"O login funciona no site publicado.",lgSynced:"Pronto! Seus jogos estão sincronizados.",opV:"Ver na tabela",cdDays:"dias",cdHours:"horas",tipL:"Dica da Bia",kp:[["32","seleções"],["8","grupos de 4"],["64","jogos"],["8","cidades-sede"],["32","dias de Copa"],["3","vagas na repescagem"],["25/7","final no Maracanã"],["1ª","Copa feminina na América do Sul"]],rsT:"Classificação e resultados",rTab:"Classificação",rRes:"Resultados",rUpd:"Atualizado em",rNone:"Nenhum jogo disputado ainda. Os placares aparecem aqui assim que a bola rolar, a partir de 24 de junho.",rCols:["#","Seleção","J","V","E","D","SG","Pts"],rNote:"As duas primeiras de cada grupo (marcadas em verde) vão para as oitavas. Toque numa seleção ou num grupo para ver os jogos.",myT:"Meus jogos",myS:"Os jogos que você fixou com a estrela, no calendário e no mapa.",tMap:"Mapa",myE:"Você ainda não fixou nenhum jogo. Toque na estrela ☆ de um jogo na tabela para ele aparecer aqui.",myB:"Fixar os jogos do Brasil",myCl:"Limpar meus jogos",mS:["jogos fixados","cidades","primeiro jogo","dias de Copa"],route:"seu roteiro, na ordem das datas",lgCity:"cidade com jogos seus",lgOrd:"número oficial do jogo e data",clear:"Limpar filtros",games:n=>n+(n==1?" jogo":" jogos"),
 none:"Nenhum jogo com esses filtros. Tente limpar algum.",group:"Grupo",match:"Jogo",
 st:{G:"Fase de grupos",R16:"Oitavas de final",QF:"Quartas de final",SF:"Semifinal",3:"Disputa do 3º lugar",F:"Final"},
 fav:"Salvar em Meus jogos",legend:["Fase de grupos","Mata-mata","Brasil joga"],
@@ -588,7 +615,7 @@ lead:"The 2027 Women's World Cup explained Bia's way: all 64 matches in one plac
 f1:"June to July 2027",f2:"teams",f3:"matches",f4:"host cities",ctaBra:"When does Brazil play?",ctaAll:"See all matches",
 mapHint:"Tap a city to see its matches",ad:"Advertisement",secTitle:"Match schedule",secSub:"Brasília time. Teams set at the 11 Dec 2026 draw.",
 tList:"List",tCal:"Calendar",tGrp:"Groups",fTeam:"Team",fNum:"Match no.",fDate:"Date",fCity:"City",fGroup:"Group",fStage:"Stage",
-all:"All",allM:"All",onlyFav:"★ Only my matches",navMine:"My matches",navRes:"Standings",opL:"Opening match · Match 1",opA:"Brazil",opB:"New Zealand",opM:"Thursday, 24 June 2027 · 15:00 Brasília · Maracanã, Rio de Janeiro",cdT:(d,h)=>`${d} days and ${h} hours to go`,cdL:"The Cup is on!",opV:"See in schedule",cdDays:"days",cdHours:"hours",tipL:"Bia's tip",kp:[["32","teams"],["8","groups of 4"],["64","matches"],["8","host cities"],["32","days of Cup"],["3","play-off spots"],["25/7","final at Maracanã"],["1st","Women's World Cup in South America"]],rsT:"Standings and results",rTab:"Standings",rRes:"Results",rUpd:"Updated",rNone:"No matches played yet. Scores show up here once the ball rolls, from 24 June.",rCols:["#","Team","P","W","D","L","GD","Pts"],rNote:"The top two of each group (marked green) reach the round of 16. Tap a team or group to see its matches.",myT:"My matches",myS:"The matches you pinned with the star, on a calendar and a map.",tMap:"Map",myE:"You haven't pinned any matches yet. Tap a match's star ☆ in the schedule to see it here.",myB:"Pin Brazil's matches",myCl:"Clear my matches",mS:["matches pinned","cities","first match","days of Cup"],route:"your route, in date order",lgCity:"city with your matches",lgOrd:"official match number and date",clear:"Clear filters",games:n=>n+(n==1?" match":" matches"),
+all:"All",allM:"All",onlyFav:"★ Only my matches",navMine:"My matches",navRes:"Standings",opL:"Opening match · Match 1",opA:"Brazil",opB:"New Zealand",opM:"Thursday, 24 June 2027 · 15:00 Brasília · Maracanã, Rio de Janeiro",cdT:(d,h)=>`${d} days and ${h} hours to go`,cdL:"The Cup is on!",lgIn:"Sign in",lgT:"Sign in to b.IA",lgP:"Signing in is optional. With an account:",lgB:["My matches show up on your phone and computer","Your language is saved","Nothing is lost if you clear your browser"],lgG:"Continue with Google",lgSafe:"We only use your Google name, email and photo. We never post anything.",lgOut:"Sign out",lgWhoT:e=>`You are signed in as ${e}. My matches and language are saved to your account.`,lgErr:"That didn't work. Try again.",lgOff:"Sign-in works on the published site.",lgSynced:"Done! Your matches are synced.",opV:"See in schedule",cdDays:"days",cdHours:"hours",tipL:"Bia's tip",kp:[["32","teams"],["8","groups of 4"],["64","matches"],["8","host cities"],["32","days of Cup"],["3","play-off spots"],["25/7","final at Maracanã"],["1st","Women's World Cup in South America"]],rsT:"Standings and results",rTab:"Standings",rRes:"Results",rUpd:"Updated",rNone:"No matches played yet. Scores show up here once the ball rolls, from 24 June.",rCols:["#","Team","P","W","D","L","GD","Pts"],rNote:"The top two of each group (marked green) reach the round of 16. Tap a team or group to see its matches.",myT:"My matches",myS:"The matches you pinned with the star, on a calendar and a map.",tMap:"Map",myE:"You haven't pinned any matches yet. Tap a match's star ☆ in the schedule to see it here.",myB:"Pin Brazil's matches",myCl:"Clear my matches",mS:["matches pinned","cities","first match","days of Cup"],route:"your route, in date order",lgCity:"city with your matches",lgOrd:"official match number and date",clear:"Clear filters",games:n=>n+(n==1?" match":" matches"),
 none:"No matches with these filters. Try clearing one.",group:"Group",match:"Match",
 st:{G:"Group stage",R16:"Round of 16",QF:"Quarter-final",SF:"Semi-final",3:"Third-place match",F:"Final"},
 fav:"Save to My matches",legend:["Group stage","Knockouts","Brazil plays"],
@@ -764,7 +791,7 @@ function renderIdols(){
    <p class="ct">${L=='pt'?'Copas disputadas':'World Cups played'}</p><div class="cups">${YRS.map(y=>`<span class="${p.cups.includes(y)?'on':''}">${y}</span>`).join('')}</div></div></article>`}).join('');
 }
 let L='pt',view='list',fav=new Set(),onlyFav=false;
-const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){};if(k=='bia-fav'||k=='bia-lang')queueSync()}};
 try{fav=new Set(JSON.parse(st.get('bia-fav')||'[]'))}catch(e){}
 L=st.get('bia-lang')||(navigator.language||'pt').slice(0,2)==='en'&&'en'||'pt';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -922,7 +949,7 @@ function applyLang(){
   $('#biaTip').textContent=t('tips')[tipI%4];
   $('#kpis').innerHTML=t('kp').map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
   $('#log').innerHTML='';say(t('hello'),'b');showSugg();
-  renderHist();renderIdols();fillSelects();tick();render();
+  renderHist();renderIdols();fillSelects();tick();$('#lgL').innerHTML=t('lgB').map(x=>`<li>${x}</li>`).join('');if(!$('#acct').hidden)acctUI();render();
 }
 
 // map
@@ -1054,6 +1081,39 @@ $('#home').addEventListener('click',e=>{e.preventDefault();$('#chat').classList.
 let tipPause=false;$('#tipBtn').onclick=()=>{tipPause=!tipPause;$('#tipIco').setAttribute('d',tipPause?'M8 5l11 7-11 7z':'M9 6v12M15 6v12');$('#tipBtn').setAttribute('aria-label',tipPause?'Continuar':'Pausar')};
 setInterval(()=>{if(tipPause)return;tipI++;$('#biaTip').textContent=t('tips')[tipI%4]},8000);
 
+
+// ===== Login com Google e sincronização (Supabase) =====
+const SB_URL='https://znsahvufdmqucnnmyrlc.supabase.co',SB_KEY='sb_publishable_xAHxNBk_ORScfiUQWRtQlA_b58iLfH6';
+let sb=null,user=null,syncT=0,pulling=false;
+const fromOAuth=/[?&#](code|access_token)=/.test(location.href);
+try{if(window.supabase&&/^https?:/.test(location.protocol))sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
+async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
+async function pull(){if(!user)return;pulling=true;try{const{data,error}=await sb.from('profiles').select('lang,fav_matches').eq('user_id',user.id).maybeSingle();
+  if(error)console.warn('b.IA pull',error.message);
+  if(data){(data.fav_matches||[]).forEach(n=>fav.add(n));if(data.lang)L=data.lang}
+  try{localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-lang',L)}catch(e){}
+  applyLang();}catch(e){}pulling=false;push()}
+const esc=x=>String(x||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function acctUI(){const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
+  if(user){const m=user.user_metadata||{},nm=(m.full_name||m.name||user.email||'').split(/[ @]/)[0],pic=m.avatar_url||m.picture;
+    b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:'')+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
+  else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
+function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle('err',!!err)}
+function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;
+  if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgOut'):$('#lgGoogle')).focus(),50)}
+$('#acct').onclick=openLogin;
+$('#lgx').onclick=()=>$('#lgw').hidden=true;
+$('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw')$('#lgw').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#lgw').hidden=true});
+$('#lgGoogle').onclick=async()=>{if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
+  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
+$('#lgOut').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;acctUI();$('#lgw').hidden=true};
+{const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
+  if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user)pull()}).catch(()=>acctUI());
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was){pull();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}})}
+else acctUI();
 
 applyLang();
 }
