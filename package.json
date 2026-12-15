@@ -1,0 +1,14 @@
+{
+  "name": "b-ia",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "astro": "^7.5.2"
+  }
+}

@@ -1,0 +1,189 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base>
+<header><div class="wrap">
+  <a class="logo" href="#" id="home" aria-label="b.IA, voltar ao início">b<i>.</i>IA<small data-t="tag"></small></a>
+  <nav>
+    <a href="#jogos" data-t="navGames"></a>
+    <a href="#classificacao" data-t="navRes"></a>
+    <a href="#meus" data-t="navMine"></a>
+    <a href="#historia" data-t="navIdols"></a>
+    <button class="acct" id="acct" hidden></button>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button data-l="pt" aria-pressed="true">PT</button><button data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </nav>
+</div><div class="hbar" id="hbar"></div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1><span data-t="h1a"></span><em data-t="h1b"></em></h1>
+    <p class="lead" data-t="lead"></p>
+    <div class="cta">
+      <button class="btn y" id="goBra" data-t="ctaBra"></button>
+      <a class="btn w" href="#jogos" data-t="ctaAll"></a>
+    </div>
+  </div>
+  <div class="mapbox glass">
+    <svg id="map" viewBox="0 0 420 420" role="img" aria-label="Mapa do Brasil com as 8 cidades-sede">
+      <defs>
+        <linearGradient id="landg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff55"/><stop offset=".55" stop-color="#ffffff22"/><stop offset="1" stop-color="#ffd21f33"/></linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd21f"/><stop offset="1" stop-color="#b98400"/></linearGradient>
+        <linearGradient id="gold2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8c9"/><stop offset="1" stop-color="#d9a400"/></linearGradient>
+        <linearGradient id="mal" x1="0" x2="1"><stop offset="0" stop-color="#0b5a35"/><stop offset=".5" stop-color="#18a463"/><stop offset="1" stop-color="#053d24"/></linearGradient>
+        <linearGradient id="bowl" x1="0" x2="1"><stop offset="0" stop-color="#a87800"/><stop offset=".25" stop-color="#ffe76a"/><stop offset=".5" stop-color="#ffd000"/><stop offset=".8" stop-color="#c99300"/><stop offset="1" stop-color="#7d5900"/></linearGradient>
+        <radialGradient id="ballg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6b8"/><stop offset=".6" stop-color="#ffcf1a"/><stop offset="1" stop-color="#a87800"/></radialGradient>
+        <filter id="soft"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path class="land" id="land"/>
+      <g class="trophy" transform="translate(140 52) scale(1.12)"><g class="tfl">
+        <ellipse cx="0" cy="186" rx="64" ry="9" fill="#00000055"/>
+        <path d="M-40 150H40L48 180H-48Z" fill="url(#mal)"/>
+        <rect x="-42" y="148" width="84" height="6" rx="2" fill="url(#gold)"/>
+        <rect x="-50" y="176" width="100" height="7" rx="2" fill="url(#gold)"/>
+        <rect x="-45" y="163" width="90" height="3" fill="#ffdf0088"/>
+        <path d="M-9 112H9L15 148H-15Z" fill="url(#gold)"/>
+        <ellipse cx="0" cy="128" rx="14" ry="5" fill="url(#gold2)"/>
+        <path d="M-46 56C-82 54-80 100-30 104" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M46 56C82 54 80 100 30 104" fill="none" stroke="url(#gold2)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-50 46H50C50 92 32 114 0 117C-32 114-50 92-50 46Z" fill="url(#bowl)"/>
+        <path d="M-40 54C-40 84-28 102-10 108C-30 96-34 76-32 54Z" fill="#fffbe0" opacity=".55"/>
+        <ellipse cx="0" cy="46" rx="50" ry="8" fill="url(#gold2)" stroke="#a87800" stroke-width="1"/>
+        <circle cx="0" cy="22" r="21" fill="url(#ballg)"/>
+        <path d="M0 10l8 6-3 9h-10l-3-9zM-8 16l-11-2M8 16l11-2M5 25l6 9M-5 25l-6 9M0 10V2" fill="none" stroke="#9a6d00" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="-7" cy="14" r="5" fill="#fff" opacity=".5"/>
+      </g></g>
+      <g id="cities"></g>
+    </svg>
+    <div class="maphint" data-t="mapHint"></div>
+  </div>
+</div></section>
+
+
+
+<section class="band"><div class="wrap">
+  <a class="ob" href="#jogos" id="openCard">
+    <div>
+      <span class="ol" data-t="opL"></span>
+      <span class="ot"><span class="code" style="background:#fff;color:#0a8a52">BRA</span><b data-t="opA"></b><i>×</i><b data-t="opB"></b><span class="code" style="background:#111">NZL</span></span>
+      <span class="om" data-t="opM"></span>
+      <span class="ov" data-t="opV"></span>
+    </div>
+    <div class="cdw" aria-live="off"><div><b id="cdD">0</b><span data-t="cdDays"></span></div><div><b id="cdH">0</b><span data-t="cdHours"></span></div></div>
+  </a>
+  <div class="kpis" id="kpis"></div>
+<div class="how" id="como">
+  <h3 data-t="howT"></h3>
+  <div class="steps" id="steps"></div>
+  <div class="bar" aria-hidden="true"><i style="width:75%"></i><i style="width:12.5%;background:#7fd8a8"></i><i style="width:6.25%;background:#9db8ff"></i><i style="width:6.25%;background:#fff"></i></div>
+  <p class="note" style="color:#cfe0d5" data-t="barNote"></p>
+  <details class="tieb"><summary data-t="tbT"></summary><div id="tbBody"></div></details>
+</div>
+  <div class="tip"><span class="av">b.</span><div><span class="tl" data-t="tipL"></span><p id="biaTip"></p></div><button id="tipBtn" aria-label="Pausar"><svg viewBox="0 0 24 24"><path id="tipIco" d="M9 6v12M15 6v12"/></svg></button></div>
+</div></section>
+
+<main id="jogos"><div class="wrap">
+  <div class="ad lb"><div><b data-t="ad"></b>728 × 90</div></div>
+  <div class="sec-h">
+    <div><h2 data-t="secTitle"></h2><p data-t="secSub"></p></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="list" aria-selected="true" data-t="tList"></button>
+      <button role="tab" data-v="cal" aria-selected="false" data-t="tCal"></button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <label><span data-t="fTeam"></span><select id="fTeam"></select></label>
+    <label><span data-t="fNum"></span><input id="fNum" type="number" min="1" max="64" inputmode="numeric" placeholder="1–64"></label>
+    <label><span data-t="fDate"></span><select id="fDate"></select></label>
+    <label><span data-t="fCity"></span><select id="fCity"></select></label>
+    <label><span data-t="fGroup"></span><select id="fGroup"></select></label>
+    <label><span data-t="fStage"></span><select id="fStage"></select></label>
+  </div>
+  <div class="frow">
+    <button class="pill" id="onlyFav" aria-pressed="false" data-t="onlyFav"></button>
+    <button class="pill" id="clear" data-t="clear"></button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div id="vList"></div>
+      <div id="vCal" hidden></div>
+      <div id="vGrp" hidden></div>
+    </div>
+    <aside class="side">
+      <div class="ad mr"><div><b data-t="ad"></b>300 × 250</div></div>
+      <div class="month"><h3 style="font-size:18px" data-t="sideT"></h3><p class="note" data-t="sideP" style="margin:8px 0 0"></p></div>
+      <div class="ad mr"><div><b data-t="ad"></b>300 × 250</div></div>
+    </aside>
+  </div>
+  <p class="note" data-t="disclaimer" style="margin-top:24px"></p>
+</div></main>
+
+<section class="res" id="classificacao"><div class="wrap">
+  <div class="sec-h">
+    <div><h2 data-t="rsT"></h2><p id="rsS"></p></div>
+    <div class="tabs" role="tablist" id="rtabs">
+      <button role="tab" data-rv="tab" aria-selected="true" data-t="rTab"></button>
+      <button role="tab" data-rv="res" aria-selected="false" data-t="rRes"></button>
+    </div>
+  </div>
+  <div id="rbody"></div>
+</div></section>
+
+<section class="mine" id="meus"><div class="wrap">
+  <div class="sec-h">
+    <div><h2 data-t="myT"></h2><p data-t="myS"></p></div>
+    <div class="tabs" role="tablist" id="mytabs">
+      <button role="tab" data-mv="cal" aria-selected="true" data-t="tCal"></button>
+      <button role="tab" data-mv="map" aria-selected="false" data-t="tMap"></button>
+      <button role="tab" data-mv="list" aria-selected="false" data-t="tList"></button>
+    </div>
+  </div>
+  <div class="mstats" id="mstats"></div>
+  <div id="mbody"></div>
+</div></section>
+
+
+<section class="idols" id="historia"><div class="wrap">
+  <h2 data-t="hiT"></h2>
+  <p class="sub" data-t="hiS"></p>
+  <ol class="vt" id="tline"></ol>
+  <h3 class="h3i" id="idolas" data-t="idT"></h3>
+  <p class="sub" data-t="idS"></p>
+  <div class="pls" id="icards"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b style="color:#fff">b.IA</b> · <span data-t="foot1"></span></div>
+  <div data-t="foot2"></div>
+</div></footer>
+
+<nav class="mnav" aria-label="Menu">
+  <button data-m="jogos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span data-t="navGames"></span></button>
+  <button data-m="meus"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span data-t="navMine"></span></button>
+  <button data-m="classificacao"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="navRes"></span></button>
+  <button data-m="chat" class="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>b.IA</span></button>
+</nav>
+<div class="lgw" id="lgw" hidden>
+  <div class="lg" role="dialog" aria-modal="true" aria-labelledby="lgT">
+    <button type="button" class="lgx" id="lgx" aria-label="Fechar">×</button>
+    <h3 id="lgT" data-t="lgT"></h3>
+    <div id="lgS1"><p data-t="lgP"></p><ul id="lgL"></ul><p style="margin-top:14px"><button type="button" class="gbtn" id="lgGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-t="lgG"></span></button></p><p class="lgs" data-t="lgSafe" style="margin-top:10px"></p></div>
+    <div id="lgS3" hidden><p id="lgWho"></p><p style="margin-top:14px"><button type="button" class="btn y" id="lgOut" data-t="lgOut"></button></p></div>
+    <p class="lgm" id="lgMsg" role="status"></p>
+  </div>
+</div>
+<button class="fab" id="fab"><span class="av">B</span><span data-t="ask"></span></button>
+<div class="chat" id="chat" role="dialog" aria-label="b.IA">
+  <div class="top"><span class="av">B</span><b><span data-t="chatT"></span><small data-t="chatSub"></small></b><button id="xchat" aria-label="Fechar">×</button></div>
+  <div class="log" id="log"></div>
+  <form id="cf"><button type="button" class="sgb" id="sgb" data-t="sugg"></button><input id="ci" autocomplete="off"><button class="btn y" data-t="send"></button></form>
+</div>
+
+<script>
+import '../scripts/app.js';
+</script>
+</Base>
