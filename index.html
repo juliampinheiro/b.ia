@@ -296,11 +296,37 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 .tieb summary::before{content:"+";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--y);color:#03261a;font-weight:900}
 .tieb[open] summary::before{content:"−"}
 .tieb p{margin:10px 0 0;font-size:14.5px;color:#e4efe8}
-.tbl{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:860px){.tbl{grid-template-columns:1fr}}
-.tbl li{background:#ffffff12;border:1px solid #ffffff24;border-radius:14px;padding:12px 14px}
-.tbl b{display:block;color:var(--y);font-size:15px;margin-bottom:4px}
-.tbl span{font-size:14px;line-height:1.45;color:#e4efe8}
+.tieb .tbi{font-size:15px;font-weight:600;color:#fff}
+.tbflow{display:grid;grid-template-columns:1fr auto 1fr auto .7fr;gap:10px;margin-top:14px;align-items:stretch}
+@media(max-width:980px){.tbflow{grid-template-columns:1fr}}
+.tph{background:#ffffff10;border:1px solid #ffffff26;border-radius:16px;padding:14px}
+.tph-h{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.tph-h .tn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--y);color:#03261a;display:grid;place-items:center;font:900 20px var(--d)}
+.tph-h b{display:block;font-size:16px;color:#fff}
+.tph-h small{display:block;font-size:12.5px;color:#a9c9b8}
+.tch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tc{flex:1 1 0;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12.5px;font-weight:600;color:#e4efe8}
+.ti{width:44px;height:44px;border-radius:12px;background:#fff;color:#03261a;display:flex;align-items:center;justify-content:center;gap:3px}
+.ti b{font:900 20px var(--d)}.ti b.sm{font:800 14px Inter}
+.ti svg{width:24px;height:24px;fill:none;stroke:#03261a;stroke-width:2}
+.tgt{color:var(--y);font-weight:900;font-size:20px}
+.cy,.cr{display:inline-block;width:10px;height:14px;border-radius:2px;background:var(--y);vertical-align:-2px;box-shadow:0 0 0 1px #0003}
+.cr{background:#e5393a}
+.ti .cy,.ti .cr{width:12px;height:17px}
+.tcards{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:12px;font-size:12px;color:#cfe0d5;align-items:center}
+.cdx{display:inline-flex;gap:2px;align-items:center;background:#00000033;border-radius:99px;padding:3px 8px}
+.cdx i:last-of-type{margin-right:4px}
+.trp{font-size:12.5px!important;color:var(--y)!important;margin-top:12px!important;font-weight:600}
+.tbar{display:grid;place-items:center;color:#a9c9b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tbar span{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:70px}
+.tbar span::after{content:"→";font-size:22px;color:var(--y);line-height:1}
+@media(max-width:980px){.tbar span{max-width:none;flex-direction:row;gap:8px}.tbar span::after{content:"↓"}}
+.tex{margin-top:14px;background:#fff;color:#0d1f17;border-radius:16px;padding:14px 16px}
+.tex>b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--g)}
+.texr{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px;align-items:center;font-weight:700}
+.texr em{font-style:normal;font-weight:600;color:#4b6357;font-size:13.5px}
+.texm{background:#ffdf0055;border-radius:99px;padding:3px 10px}
+.tex p{color:#24382e!important;font-size:14px!important;margin-top:8px!important}
 .tieb p.tbf{font-size:12.5px;color:#9fbfae}
 .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin-top:12px;background:#ffffff22}
 .bar i{display:block;background:var(--y)}
@@ -544,7 +570,7 @@ sideT:"Monte sua Copa",sideP:"Toque na estrela de um jogo para guardar em Meus j
 disclaimer:"Site de fã, sem ligação com a FIFA. Datas e cidades vêm da tabela oficial divulgada em agosto de 2026; horários são previstos e podem mudar. Confira sempre o site oficial antes de comprar ingresso.",
 howT:"Como funciona a Copa, em 4 passos",
 steps:[["32","seleções, 8 grupos","Cada grupo tem 4 seleções. Todas jogam contra todas: 3 jogos para cada."],["2","passam por grupo","As duas primeiras de cada grupo vão para as oitavas. Vitória vale 3 pontos, empate 1."],["16","no mata-mata","Das oitavas em diante, quem perde vai para casa. Empate vai para prorrogação e pênaltis."],["25/7","final no Maracanã","As semis são em São Paulo e no Rio. A final é no Maracanã, no dia 25 de julho."]],
-tbT:"Empate em pontos? Veja os critérios de desempate",tbI:"Se duas ou mais seleções do mesmo grupo terminarem com os mesmos pontos, a ordem é decidida assim:",tbS:[["Confronto direto","Só os jogos entre as seleções empatadas contam: 1) mais pontos, 2) melhor saldo de gols, 3) mais gols marcados. Se ainda sobrar empate, repete esses três critérios só entre as que continuam empatadas."],["Todos os jogos do grupo","4) melhor saldo de gols, 5) mais gols marcados, 6) menos cartões (fair play): amarelo −1, vermelho por dois amarelos −3, vermelho direto −4, amarelo + vermelho direto −5."],["Ranking FIFA","7) melhor posição no ranking mundial feminino da FIFA mais recente. Se ainda empatar, vale o ranking anterior, e assim por diante."]],tbF:"Fonte: Regulamento da Copa do Mundo Feminina 2027, artigo 13.1. A tabela de classificação do b.IA já segue essa ordem.",
+tbT:"Empate em pontos? Veja os critérios de desempate",tbI:"Seleções com os mesmos pontos? Siga as etapas até alguém ficar na frente.",tbP:[["1","Confronto direto","Só os jogos entre as empatadas",[["pts","Mais pontos"],["sg","Melhor saldo"],["gol","Mais gols"]],"Ainda empatadas? Repete só entre elas."],["2","Todos os jogos do grupo","Os 3 jogos de cada uma",[["sg","Melhor saldo"],["gol","Mais gols"],["card","Menos cartões"]],""],["3","Ranking FIFA","Último ranking feminino publicado",[["rk","Melhor posição"]],"Se empatar, vale o ranking anterior."]],tbNext:"continua empatado",tbCards:"Cartões:",tbC:["amarelo −1","2 amarelos −3","vermelho −4","amarelo + vermelho −5"],tbExT:"Exemplo",tbEx:"Brasil e Nova Zelândia terminam com 4 pontos. A Nova Zelândia tem saldo +4 e o Brasil, 0. Mas o Brasil venceu o jogo entre as duas por 1–0, então fica na frente já na etapa 1.",tbF:"Fonte: Regulamento da Copa do Mundo Feminina 2027, art. 13.1. A classificação do b.IA já segue essa ordem.",
 barNote:"Dos 64 jogos: 48 na fase de grupos, 8 nas oitavas, 4 nas quartas e 4 nas semis, 3º lugar e final.",
 foot1:"Guia independente de fã para a Copa do Mundo Feminina 2027.",foot2:"Protótipo. Os espaços de anúncio e o chat são demonstração.",
 ask:"Pergunte à b.IA",chatT:"b.IA, sua amiga da Copa",chatSub:"Respostas a partir da tabela oficial",sugg:"Sugestões",send:"Enviar",ph:"Ex.: quando o Brasil joga?",
@@ -570,7 +596,7 @@ sideT:"Plan your Cup",sideP:"Tap a match's star to keep it in My matches. It is 
 disclaimer:"Fan site, not affiliated with FIFA. Dates and cities come from the official schedule released in August 2026; kick-off times are provisional. Always check the official site before buying tickets.",
 howT:"How the Cup works, in 4 steps",
 steps:[["32","teams, 8 groups","Each group has 4 teams. Everyone plays everyone: 3 matches each."],["2","advance per group","The top two of each group reach the round of 16. A win is 3 points, a draw 1."],["16","in the knockouts","From the round of 16 on, lose and you're out. Draws go to extra time and penalties."],["25/7","final at Maracanã","Semi-finals are in São Paulo and Rio. The final is at Maracanã on 25 July."]],
-tbT:"Level on points? See the tie-breakers",tbI:"If two or more teams in the same group finish level on points, the order is decided like this:",tbS:[["Head-to-head","Only the matches between the tied teams count: 1) most points, 2) best goal difference, 3) most goals scored. If teams are still level, these three are applied again to the remaining tied teams only."],["All group matches","4) best goal difference, 5) most goals scored, 6) fewest cards (fair play): yellow −1, red from two yellows −3, direct red −4, yellow + direct red −5."],["FIFA ranking","7) best position in the latest FIFA Women's World Ranking. If still level, the previous ranking is used, and so on."]],tbF:"Source: FIFA Women's World Cup 2027 Regulations, article 13.1. The b.IA standings already follow this order.",
+tbT:"Level on points? See the tie-breakers",tbI:"Teams level on points? Follow the steps until one moves ahead.",tbP:[["1","Head-to-head","Only the matches between the tied teams",[["pts","Most points"],["sg","Best goal diff."],["gol","Most goals"]],"Still level? Repeat among those teams only."],["2","All group matches","Each team's 3 matches",[["sg","Best goal diff."],["gol","Most goals"],["card","Fewest cards"]],""],["3","FIFA ranking","Latest women's world ranking",[["rk","Best position"]],"Still level? The previous ranking is used."]],tbNext:"still level",tbCards:"Cards:",tbC:["yellow −1","2 yellows −3","red −4","yellow + red −5"],tbExT:"Example",tbEx:"Brazil and New Zealand both finish on 4 points. New Zealand's goal difference is +4, Brazil's is 0. But Brazil won the match between them 1–0, so Brazil goes ahead at step 1.",tbF:"Source: FIFA Women's World Cup 2027 Regulations, art. 13.1. The b.IA standings already follow this order.",
 barNote:"Of the 64 matches: 48 in the group stage, 8 in the round of 16, 4 quarter-finals and 4 for semis, third place and final.",
 foot1:"Independent fan guide to the 2027 Women's World Cup.",foot2:"Prototype. Ad slots and chat are placeholders.",
 ask:"Ask b.IA",chatT:"b.IA, your Cup buddy",chatSub:"Answers from the official schedule",sugg:"Ideas",send:"Send",ph:"E.g. when does Brazil play?",
@@ -888,7 +914,9 @@ function applyLang(){
   document.documentElement.lang=L=='pt'?'pt-BR':'en';
   $$('[data-t]').forEach(e=>{const v=t(e.dataset.t);if(typeof v=='string')e.textContent=v});
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
-  $('#tbBody').innerHTML=`<p>${t('tbI')}</p><ol class="tbl">${t('tbS').map((x,i)=>`<li><b>${i+1}. ${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><p class="tbf">${t('tbF')}</p>`;
+  {const IC={pts:'<b>+3</b>',sg:'<b class="sm">+/−</b>',gol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>',card:'<i class="cy"></i><i class="cr"></i>',rk:'<b>#</b>'};
+  const CD=['<i class="cy"></i>','<i class="cy"></i><i class="cy"></i><i class="cr"></i>','<i class="cr"></i>','<i class="cy"></i><i class="cr"></i>'];
+  $('#tbBody').innerHTML=`<p class="tbi">${t('tbI')}</p><div class="tbflow">${t('tbP').map((ph,i)=>`${i?`<div class="tbar"><span>${t('tbNext')}</span></div>`:''}<div class="tph"><div class="tph-h"><span class="tn">${ph[0]}</span><div><b>${ph[1]}</b><small>${ph[2]}</small></div></div><div class="tch">${ph[3].map((c,j)=>`${j?'<span class="tgt">›</span>':''}<div class="tc"><span class="ti ${c[0]}">${IC[c[0]]}</span><span>${c[1]}</span></div>`).join('')}</div>${ph[0]=='2'?`<div class="tcards"><span>${t('tbCards')}</span>${t('tbC').map((x,k)=>`<span class="cdx">${CD[k]}${x}</span>`).join('')}</div>`:''}${ph[4]?`<p class="trp">↻ ${ph[4]}</p>`:''}</div>`).join('')}</div><div class="tex"><b>${t('tbExT')}</b><div class="texr"><span>${badge('BRA')} <em>4 pts · SG 0</em></span><span>${badge('NZL')} <em>4 pts · SG +4</em></span><span class="texm">${badge('BRA')} 1–0 ${badge('NZL')}</span></div><p>${t('tbEx')}</p></div><p class="tbf">${t('tbF')}</p>`;}
   $('#steps').innerHTML=t('steps').map(s=>`<div class="step glass"><b>${s[0]}</b><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
   $('#ci').placeholder=t('ph');
   $('#biaTip').textContent=t('tips')[tipI%4];
