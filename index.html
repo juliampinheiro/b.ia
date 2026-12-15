@@ -305,7 +305,7 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 .tph-h b{display:block;font-size:16px;color:#fff}
 .tph-h small{display:block;font-size:12.5px;color:#a9c9b8}
 .tch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tc{flex:1 1 0;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12.5px;font-weight:600;color:#e4efe8}
+.tc{flex:1 1 0;min-width:max-content;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12.5px;font-weight:600;color:#e4efe8}
 .ti{width:44px;height:44px;border-radius:12px;background:#fff;color:#03261a;display:flex;align-items:center;justify-content:center;gap:3px}
 .ti b{font:900 20px var(--d)}.ti b.sm{font:800 14px Inter}
 .ti svg{width:24px;height:24px;fill:none;stroke:#03261a;stroke-width:2}
@@ -916,7 +916,7 @@ function applyLang(){
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
   {const IC={pts:'<b>+3</b>',sg:'<b class="sm">+/−</b>',gol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>',card:'<i class="cy"></i><i class="cr"></i>',rk:'<b>#</b>'};
   const CD=['<i class="cy"></i>','<i class="cy"></i><i class="cy"></i><i class="cr"></i>','<i class="cr"></i>','<i class="cy"></i><i class="cr"></i>'];
-  $('#tbBody').innerHTML=`<p class="tbi">${t('tbI')}</p><div class="tbflow">${t('tbP').map((ph,i)=>`${i?`<div class="tbar"><span>${t('tbNext')}</span></div>`:''}<div class="tph"><div class="tph-h"><span class="tn">${ph[0]}</span><div><b>${ph[1]}</b><small>${ph[2]}</small></div></div><div class="tch">${ph[3].map((c,j)=>`${j?'<span class="tgt">›</span>':''}<div class="tc"><span class="ti ${c[0]}">${IC[c[0]]}</span><span>${c[1]}</span></div>`).join('')}</div>${ph[0]=='2'?`<div class="tcards"><span>${t('tbCards')}</span>${t('tbC').map((x,k)=>`<span class="cdx">${CD[k]}${x}</span>`).join('')}</div>`:''}${ph[4]?`<p class="trp">↻ ${ph[4]}</p>`:''}</div>`).join('')}</div><div class="tex"><b>${t('tbExT')}</b><div class="texr"><span>${badge('BRA')} <em>4 pts · SG 0</em></span><span>${badge('NZL')} <em>4 pts · SG +4</em></span><span class="texm">${badge('BRA')} 1–0 ${badge('NZL')}</span></div><p>${t('tbEx')}</p></div><p class="tbf">${t('tbF')}</p>`;}
+  $('#tbBody').innerHTML=`<p class="tbi">${t('tbI')}</p><div class="tbflow">${t('tbP').map((ph,i)=>`${i?`<div class="tbar"><span>${t('tbNext')}</span></div>`:''}<div class="tph"><div class="tph-h"><span class="tn">${ph[0]}</span><div><b>${ph[1]}</b><small>${ph[2]}</small></div></div><div class="tch">${ph[3].map((c,j)=>`${j?'<span class="tgt">›</span>':''}<div class="tc"><span class="ti ti-${c[0]}">${IC[c[0]]}</span><span>${c[1]}</span></div>`).join('')}</div>${ph[0]=='2'?`<div class="tcards"><span>${t('tbCards')}</span>${t('tbC').map((x,k)=>`<span class="cdx">${CD[k]}${x}</span>`).join('')}</div>`:''}${ph[4]?`<p class="trp">↻ ${ph[4]}</p>`:''}</div>`).join('')}</div><div class="tex"><b>${t('tbExT')}</b><div class="texr"><span>${badge('BRA')} <em>4 pts · SG 0</em></span><span>${badge('NZL')} <em>4 pts · SG +4</em></span><span class="texm">${badge('BRA')} 1–0 ${badge('NZL')}</span></div><p>${t('tbEx')}</p></div><p class="tbf">${t('tbF')}</p>`;}
   $('#steps').innerHTML=t('steps').map(s=>`<div class="step glass"><b>${s[0]}</b><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
   $('#ci').placeholder=t('ph');
   $('#biaTip').textContent=t('tips')[tipI%4];
