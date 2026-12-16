@@ -1,0 +1,72 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { OWNER, CONTACT_EMAIL, POLICY_DATE } from '../data/site.js';
+const d = new Date(POLICY_DATE + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Doc title="Política de privacidade · b.IA" lang="pt" alt={{ href: '/en/privacy', label: 'English', lang: 'en' }}>
+<h1>Política de privacidade</h1>
+<p class="lede">Atualizada em {d}. Este texto explica, em linguagem simples, quais dados a b.IA usa, por quê e como você controla tudo.</p>
+
+<div class="box"><b>Resumo:</b> dá para usar o site inteiro sem conta e sem informar nada. Se você entrar com Google, guardamos seu nome, e-mail e seus jogos favoritos para sincronizar entre aparelhos. Telefone e Instagram só são guardados se você quiser entrar no grupo da b.IA e marcar a caixa de consentimento. Não vendemos dados.</div>
+
+<h2>1. Quem é responsável</h2>
+<p>A b.IA é um guia de fã da Copa do Mundo Feminina 2027, sem ligação com a FIFA, a CBF ou qualquer patrocinador.{OWNER && <> O site é mantido por {OWNER}, responsável (controladora) pelos dados descritos aqui.</>}{!OWNER && <> O site é mantido por uma pessoa física, que é a responsável (controladora) pelos dados descritos aqui.</>}</p>
+<p>Contato para qualquer assunto de privacidade: {CONTACT_EMAIL ? <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a> : <b>[e-mail de contato]</b>}.</p>
+
+<h2>2. Quais dados usamos</h2>
+<table>
+<thead><tr><th>Situação</th><th>Dados</th><th>Onde ficam</th></tr></thead>
+<tbody>
+<tr><td>Usando o site sem conta</td><td>Seus jogos favoritos e o idioma escolhido.</td><td>Só no seu navegador (armazenamento local). Não chegam até nós.</td></tr>
+<tr><td>Entrando com Google</td><td>Nome, e-mail, foto do perfil e um identificador da conta Google; seus jogos favoritos e idioma.</td><td>No nosso banco de dados (Supabase).</td></tr>
+<tr><td>Grupo da b.IA (opcional)</td><td>Telefone (WhatsApp/Telegram) e/ou Instagram, com a data em que você aceitou.</td><td>No nosso banco de dados (Supabase).</td></tr>
+<tr><td>Acesso ao site</td><td>Dados técnicos como endereço IP, navegador e páginas acessadas.</td><td>Registros da hospedagem (Vercel), por segurança.</td></tr>
+</tbody>
+</table>
+<p>Nunca recebemos sua senha do Google. Não pedimos documentos, endereço nem dados de pagamento.</p>
+
+<h2>3. Para que usamos e com qual base legal</h2>
+<ul>
+<li><b>Sincronizar Meus jogos e o idioma entre aparelhos</b>, quando você entra com Google: para prestar o serviço que você pediu (LGPD, art. 7º, V).</li>
+<li><b>Enviar o convite para o grupo da b.IA</b> no WhatsApp, Telegram ou Instagram: com o seu consentimento, que você pode retirar quando quiser (art. 7º, I).</li>
+<li><b>Manter o site seguro e funcionando</b>, com os registros técnicos da hospedagem: legítimo interesse (art. 7º, IX).</li>
+</ul>
+<p>Não usamos seus dados para enviar propaganda de terceiros nem para tomar decisões automatizadas sobre você.</p>
+
+<h2>4. Com quem compartilhamos</h2>
+<p>Só com os serviços que fazem o site funcionar, cada um tratando os dados em nosso nome:</p>
+<ul>
+<li><b>Supabase</b>: banco de dados e login.</li>
+<li><b>Google</b>: login com Google e fontes do site (ao carregar as fontes, seu navegador se conecta aos servidores do Google).</li>
+<li><b>Vercel</b>: hospedagem do site.</li>
+</ul>
+<p>Esses serviços podem guardar dados em servidores fora do Brasil, com as garantias previstas no art. 33 da LGPD. Não vendemos nem alugamos dados a ninguém.</p>
+
+<h2>5. Por quanto tempo guardamos</h2>
+<ul>
+<li>Dados da conta e favoritos: enquanto você usar a conta, ou até você pedir a exclusão.</li>
+<li>Telefone e Instagram: até você apagar o contato ou retirar o consentimento, ou até o fim do grupo da b.IA.</li>
+<li>Registros técnicos da hospedagem: pelo prazo padrão da Vercel.</li>
+</ul>
+
+<h2>6. Seus direitos e como exercer</h2>
+<p>Pela LGPD (art. 18), você pode pedir para confirmar se tratamos seus dados, acessar, corrigir, receber uma cópia, apagar e retirar o consentimento a qualquer momento.</p>
+<ul>
+<li><b>Telefone e Instagram:</b> no site, toque no botão da sua conta e depois em <b>Meu contato para o grupo</b> para editar ou apagar.</li>
+<li><b>Favoritos:</b> use <b>Limpar meus jogos</b>, em Meus jogos.</li>
+<li><b>Qualquer outro pedido</b>, incluindo apagar a conta inteira: escreva para {CONTACT_EMAIL ? <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a> : <b>[e-mail de contato]</b>}. Respondemos em até 15 dias.</li>
+</ul>
+<p>Você também pode reclamar à Autoridade Nacional de Proteção de Dados (<a href="https://www.gov.br/anpd" rel="noopener">ANPD</a>).</p>
+
+<h2>7. Cookies e armazenamento no navegador</h2>
+<p>Hoje a b.IA não usa cookies de publicidade nem de rastreamento. O site usa o armazenamento local do navegador para lembrar seus favoritos e o idioma, e para manter você conectado depois do login. Se no futuro passarmos a exibir anúncios (por exemplo, Google AdSense), esta política será atualizada antes e, quando necessário, pediremos seu consentimento.</p>
+
+<h2>8. Crianças e adolescentes</h2>
+<p>O site pode ser usado por qualquer pessoa sem conta. O login e o grupo da b.IA são para maiores de 18 anos, ou para menores com autorização dos pais ou responsáveis.</p>
+
+<h2>9. Segurança</h2>
+<p>Os dados trafegam com criptografia (HTTPS), e o banco de dados só permite que cada pessoa leia e altere o próprio perfil. Nenhum sistema é 100% seguro; se acontecer um incidente relevante, avisaremos as pessoas afetadas e a ANPD.</p>
+
+<h2>10. Mudanças nesta política</h2>
+<p>Quando esta política mudar, a data no topo será atualizada. Mudanças importantes serão avisadas no próprio site.</p>
+</Doc>

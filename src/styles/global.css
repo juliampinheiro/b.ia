@@ -223,6 +223,8 @@ nav a.on:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;heig
 .ctf input{min-height:48px;border:1px solid #c9d6cd;border-radius:12px;padding:8px 12px;font-size:17px;color:#0d1f17;background:#fff}
 .ctc{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:#24382e;line-height:1.4}
 .ctc input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#0a8a52}
+.lgrow{display:flex;justify-content:space-between;gap:10px;margin-top:10px!important}
+.lg .privl{color:#0a8a52}
 .lnk{border:0;background:none;padding:0;color:#c0392b;text-decoration:underline;font:inherit;cursor:pointer}
 .lgm{font-weight:600;color:#0a8a52!important;min-height:1.2em}
 .lgm.err{color:#c0392b!important}
@@ -346,6 +348,8 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 .bar i{display:block;background:var(--y)}
 footer{background:#041c12;color:#cfe0d5;font-size:14px}
 footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
+.flinks a{color:#ffdf00}
+@media(max-width:720px){footer .wrap{padding-bottom:96px}}
 /* chat */
 .fab{position:fixed;right:18px;bottom:18px;z-index:30;border:0;border-radius:999px;padding:12px 18px 12px 12px;background:var(--y);color:#0d1f17;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px #0006;min-height:52px}
 .fab .av{width:32px;height:32px;border-radius:50%;background:#0d1f17;color:var(--y);display:grid;place-items:center;font:900 17px var(--d)}

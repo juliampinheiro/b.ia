@@ -1,0 +1,73 @@
+---
+import Doc from '../../layouts/Doc.astro';
+import { OWNER, CONTACT_EMAIL, POLICY_DATE } from '../../data/site.js';
+const d = new Date(POLICY_DATE + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const mail = CONTACT_EMAIL;
+---
+<Doc title="Privacy policy · b.IA" lang="en" alt={{ href: '/privacidade', label: 'Português', lang: 'pt' }}>
+<h1>Privacy policy</h1>
+<p class="lede">Updated {d}. This page explains, in plain language, what data b.IA uses, why, and how you stay in control. The Portuguese version is the reference text under Brazilian law (LGPD).</p>
+
+<div class="box"><b>In short:</b> you can use the whole site without an account and without giving us anything. If you sign in with Google, we keep your name, email and favourite matches to sync them across devices. Phone and Instagram are only stored if you choose to join the b.IA group and tick the consent box. We never sell data.</div>
+
+<h2>1. Who is responsible</h2>
+<p>b.IA is a fan guide to the 2027 FIFA Women's World Cup, not affiliated with FIFA, CBF or any sponsor.{OWNER && <> The site is run by {OWNER}, the controller of the data described here.</>}{!OWNER && <> The site is run by a private individual, who is the controller of the data described here.</>}</p>
+<p>Privacy contact: {mail ? <a href={'mailto:' + mail}>{mail}</a> : <b>[contact email]</b>}.</p>
+
+<h2>2. What data we use</h2>
+<table>
+<thead><tr><th>When</th><th>Data</th><th>Where it is kept</th></tr></thead>
+<tbody>
+<tr><td>Using the site without an account</td><td>Your favourite matches and chosen language.</td><td>Only in your browser (local storage). It never reaches us.</td></tr>
+<tr><td>Signing in with Google</td><td>Name, email, profile photo and a Google account identifier; your favourite matches and language.</td><td>Our database (Supabase).</td></tr>
+<tr><td>b.IA group (optional)</td><td>Phone (WhatsApp/Telegram) and/or Instagram, with the date you agreed.</td><td>Our database (Supabase).</td></tr>
+<tr><td>Visiting the site</td><td>Technical data such as IP address, browser and pages visited.</td><td>Hosting logs (Vercel), for security.</td></tr>
+</tbody>
+</table>
+<p>We never receive your Google password. We don't ask for ID, address or payment details.</p>
+
+<h2>3. Why we use it and on what legal basis</h2>
+<ul>
+<li><b>Syncing My matches and language across devices</b> when you sign in: to provide the service you asked for (LGPD art. 7, V).</li>
+<li><b>Sending the invite to the b.IA group</b> on WhatsApp, Telegram or Instagram: with your consent, which you can withdraw at any time (art. 7, I).</li>
+<li><b>Keeping the site secure and running</b>, through hosting logs: legitimate interest (art. 7, IX).</li>
+</ul>
+<p>We don't use your data for third-party advertising or for automated decisions about you.</p>
+
+<h2>4. Who we share it with</h2>
+<p>Only the services that make the site work, each processing data on our behalf:</p>
+<ul>
+<li><b>Supabase</b>: database and sign-in.</li>
+<li><b>Google</b>: Google sign-in and the site's fonts (loading the fonts connects your browser to Google's servers).</li>
+<li><b>Vercel</b>: hosting.</li>
+</ul>
+<p>These services may store data on servers outside Brazil, under the safeguards of LGPD art. 33. We never sell or rent data.</p>
+
+<h2>5. How long we keep it</h2>
+<ul>
+<li>Account data and favourites: while you use the account, or until you ask us to delete it.</li>
+<li>Phone and Instagram: until you delete them or withdraw consent, or until the b.IA group ends.</li>
+<li>Hosting logs: for Vercel's standard period.</li>
+</ul>
+
+<h2>6. Your rights</h2>
+<p>Under the LGPD (art. 18) you can ask to confirm whether we process your data, access it, correct it, get a copy, delete it and withdraw consent at any time.</p>
+<ul>
+<li><b>Phone and Instagram:</b> on the site, tap your account button, then <b>My group contact</b> to edit or delete.</li>
+<li><b>Favourites:</b> use <b>Clear my matches</b> in My matches.</li>
+<li><b>Anything else</b>, including deleting your whole account: write to {mail ? <a href={'mailto:' + mail}>{mail}</a> : <b>[contact email]</b>}. We reply within 15 days.</li>
+</ul>
+<p>You can also complain to Brazil's data protection authority (<a href="https://www.gov.br/anpd" rel="noopener">ANPD</a>).</p>
+
+<h2>7. Cookies and browser storage</h2>
+<p>b.IA currently uses no advertising or tracking cookies. The site uses your browser's local storage to remember favourites and language, and to keep you signed in. If we start showing ads (for example Google AdSense), this policy will be updated first and, where required, we will ask for your consent.</p>
+
+<h2>8. Children and teenagers</h2>
+<p>Anyone can use the site without an account. Sign-in and the b.IA group are for people aged 18 or over, or minors with permission from a parent or guardian.</p>
+
+<h2>9. Security</h2>
+<p>Data travels encrypted (HTTPS), and the database only lets each person read and change their own profile. No system is 100% secure; if a relevant incident happens, we will notify affected people and the ANPD.</p>
+
+<h2>10. Changes</h2>
+<p>When this policy changes, the date at the top is updated. Important changes will be announced on the site.</p>
+</Doc>
