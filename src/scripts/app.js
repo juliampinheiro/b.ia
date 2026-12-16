@@ -162,6 +162,7 @@ addEventListener('resize',()=>{spy();if(mview=='map'&&fav.size){clearTimeout(win
 function applyLang(){
   document.documentElement.lang=L=='pt'?'pt-BR':'en';
   $$('[data-t]').forEach(e=>{const v=t(e.dataset.t);if(typeof v=='string')e.textContent=v});
+  $$('a.privl').forEach(a=>a.href=L=='pt'?'/privacidade':'/en/privacy');
   $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
   {const IC={pts:'<b>+3</b>',sg:'<b class="sm">+/−</b>',gol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>',card:'<i class="cy"></i><i class="cr"></i>',rk:'<b>#</b>'};
   const CD=['<i class="cy"></i>','<i class="cy"></i><i class="cy"></i><i class="cr"></i>','<i class="cr"></i>','<i class="cy"></i><i class="cr"></i>'];

@@ -1,0 +1,29 @@
+---
+import Base from './Base.astro';
+const { title, lang = 'pt', alt } = Astro.props;
+---
+<Base title={title}>
+  <header class="dochead"><div class="wrap">
+    <a class="logo" href="/" aria-label="b.IA">b<i>.</i>IA</a>
+    {alt && <a class="docalt" href={alt.href} lang={alt.lang}>{alt.label}</a>}
+  </div></header>
+  <main class="doc" lang={lang}><div class="wrap"><article><slot /></article></div></main>
+  <footer><div class="wrap"><div><b style="color:#fff">b.IA</b> · {lang === 'pt' ? 'Site de fã, sem ligação com a FIFA.' : 'Fan site, not affiliated with FIFA.'}</div><a href="/" style="color:#ffdf00">{lang === 'pt' ? '← Voltar para a b.IA' : '← Back to b.IA'}</a></div></footer>
+</Base>
+<style is:global>
+.dochead{background:var(--g2);color:#fff}
+.dochead .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px}
+.docalt{color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700;font-size:14px}
+.doc article{max-width:760px;margin:0 auto;padding:40px 0 64px}
+.doc h1{font:900 clamp(36px,5vw,56px)/1 var(--d);text-transform:uppercase;margin:0 0 8px}
+.doc h2{font:800 clamp(22px,2.6vw,28px)/1.15 var(--d);text-transform:uppercase;margin:36px 0 10px;color:var(--g)}
+.doc p,.doc li{font-size:16.5px;line-height:1.65}
+.doc ul{padding-left:20px}
+.doc .lede{font-size:18px;color:var(--mute)}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.doc th,.doc td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}
+.doc th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.doc .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+.doc a{color:var(--g)}
+@media(max-width:600px){.doc table,.doc thead,.doc tbody,.doc tr,.doc td,.doc th{display:block}.doc thead{display:none}.doc td{border:0;padding:4px 0}.doc tr{border-bottom:1px solid var(--line);padding:10px 0}.doc td:first-child{font-weight:800}}
+</style>
