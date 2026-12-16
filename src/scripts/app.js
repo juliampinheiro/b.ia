@@ -306,23 +306,44 @@ setInterval(()=>{if(tipPause)return;tipI++;$('#biaTip').textContent=t('tips')[ti
 
 // ===== Login com Google e sincronização (Supabase) =====
 const SB_URL='https://znsahvufdmqucnnmyrlc.supabase.co',SB_KEY='sb_publishable_xAHxNBk_ORScfiUQWRtQlA_b58iLfH6';
-let sb=null,user=null,syncT=0,pulling=false;
+let sb=null,user=null,syncT=0,pulling=false,prof=null;
 const fromOAuth=/[?&#](code|access_token)=/.test(location.href);
 try{if(/^https?:/.test(location.protocol))sb=createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
 async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
-async function pull(){if(!user)return;pulling=true;try{const{data,error}=await sb.from('profiles').select('lang,fav_matches').eq('user_id',user.id).maybeSingle();
-  if(error)console.warn('b.IA pull',error.message);
+const getProf=async()=>{const{data,error}=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)console.warn('b.IA pull',error.message);return data};
+async function pull(){if(!user)return;pulling=true;let data=null;try{data=await getProf();
   if(data){(data.fav_matches||[]).forEach(n=>fav.add(n));if(data.lang)L=data.lang}
   try{localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-lang',L)}catch(e){}
-  applyLang();}catch(e){}pulling=false;push()}
+  applyLang();}catch(e){}pulling=false;await push();
+  try{prof=data||await getProf()}catch(e){prof=null}
+  // pergunta o contato uma vez, só se o banco já tiver os campos novos
+  if(prof&&'contact_asked' in prof&&!prof.contact_asked)setTimeout(()=>openContact(),fromOAuth?1200:400)}
+// ===== Contato para o grupo (opcional, com consentimento) =====
+function openContact(){$('#lgw').hidden=false;lgMsg('');$('#lgS1').hidden=true;$('#lgS3').hidden=true;$('#lgS4').hidden=false;$('#lgT').textContent=t('ctT');
+  const p=prof||{};$('#ctPhone').value=p.phone||'';$('#ctIg').value=p.instagram?'@'+p.instagram:'';$('#ctOk').checked=!!p.group_optin;$('#ctDel').hidden=!(p.phone||p.instagram);
+  setTimeout(()=>$('#ctPhone').focus(),50)}
+const normPhone=v=>{let d=v.replace(/\D/g,'');if(!d)return '';if(d.length>=10&&d.length<=11&&!v.trim().startsWith('+'))d='55'+d;return /^[0-9]{12,15}$/.test(d)?'+'+d:null};
+const normIg=v=>{const x=v.trim().replace(/^@/,'').toLowerCase();if(!x)return '';return /^[a-z0-9._]{1,30}$/.test(x)?x:null};
+async function saveContact(row,okMsg){const m=user.user_metadata||{};
+  const{error}=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],name:m.full_name||m.name||null,contact_asked:true,updated_at:new Date().toISOString(),...row});
+  if(error){console.warn('b.IA contato',error.message);lgMsg(t('ctNoDb'),1);return false}
+  prof={...(prof||{}),...row,contact_asked:true};if(okMsg){lgMsg(okMsg);setTimeout(()=>{$('#lgw').hidden=true},1400)}else $('#lgw').hidden=true;return true}
+$('#lgS4').addEventListener('submit',async e=>{e.preventDefault();lgMsg('');
+  const ph=normPhone($('#ctPhone').value),ig=normIg($('#ctIg').value),ok=$('#ctOk').checked;
+  if(ph===null)return lgMsg(t('ctBadPhone'),1);if(ig===null)return lgMsg(t('ctBadIg'),1);
+  if(!ph&&!ig)return lgMsg(t('ctNeedOne'),1);if(!ok)return lgMsg(t('ctNeedOk'),1);
+  saveContact({phone:ph,instagram:ig||null,group_optin:true,optin_at:new Date().toISOString()},t('ctSaved'))});
+$('#ctSkip').onclick=()=>{if(prof&&prof.contact_asked){$('#lgw').hidden=true;return}saveContact({})};
+$('#ctDel').onclick=()=>saveContact({phone:null,instagram:null,group_optin:false,optin_at:null},t('ctDeleted'));
+$('#lgEdit').onclick=()=>openContact();
 const esc=x=>String(x||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function acctUI(){const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
   if(user){const m=user.user_metadata||{},nm=(m.full_name||m.name||user.email||'').split(/[ @]/)[0],pic=m.avatar_url||m.picture;
-    b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:'')+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
+    b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:`<b class="ini">${esc(nm.charAt(0).toUpperCase())}</b>`)+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
   else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
 function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle('err',!!err)}
-function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;
+function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);
   if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgOut'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
 $('#lgx').onclick=()=>$('#lgw').hidden=true;
@@ -334,7 +355,7 @@ $('#lgOut').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;ac
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user)pull()}).catch(()=>acctUI());
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was){pull();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}})}
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was){pull();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user)prof=null})}
 else acctUI();
 
 applyLang();
