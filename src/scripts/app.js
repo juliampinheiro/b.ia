@@ -118,7 +118,7 @@ let shared=(()=>{try{const q=new URLSearchParams(location.search).get('jogos');i
 function renderShared(){const box=$('#shared');const todo=shared.filter(n=>!fav.has(n));
   if(!todo.length){box.hidden=true;box.innerHTML='';return}
   const ms=M.filter(m=>todo.includes(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${t('shRecvP')}</p></div><div class="shbtns"><button class="btn y" id="shAdd">${t('shAdd')}</button><button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
+  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${user||!sb?t('shRecvP'):t('shRecvL')}</p></div><div class="shbtns">${user||!sb?`<button class="btn y" id="shAdd">${t('shAdd')}</button>`:`<button class="btn y" id="shLog">${t('shLog')}</button><button class="pill" id="shAdd">${t('shLocal')}</button>`}<button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
 const waIco='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.3 3.6 1.4.6 2 .6 2.7.5.7-.1 1.5-.6 1.7-1.2.2-.5.2-1 .1-1.2l-.3-.2z"/></svg>';
 function renderMine(){
   const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -297,6 +297,7 @@ document.addEventListener('click',e=>{
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){M.filter(isBra).forEach(m=>fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));render();return}
+  if(e.target.closest('#shLog')){shared.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));shared=[];cleanUrl();renderShared();$('#lgGoogle').click();return}
   if(e.target.closest('#shAdd')){shared.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));shared=[];cleanUrl();mview='list';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
   if(e.target.closest('#shNo')){shared=[];cleanUrl();renderShared();return}
   if(e.target.closest('#shMore')){const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),txt=shareText(list);
@@ -356,7 +357,7 @@ $('#ctSkip').onclick=()=>{if(prof&&prof.contact_asked){$('#lgw').hidden=true;ret
 $('#ctDel').onclick=()=>saveContact({phone:null,instagram:null,group_optin:false,optin_at:null},t('ctDeleted'));
 $('#lgEdit').onclick=()=>openContact();
 const esc=x=>String(x||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function acctUI(){const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
+function acctUI(){renderShared();const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
   if(user){const m=user.user_metadata||{},nm=(m.full_name||m.name||user.email||'').split(/[ @]/)[0],pic=m.avatar_url||m.picture;
     b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:`<b class="ini">${esc(nm.charAt(0).toUpperCase())}</b>`)+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
   else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
