@@ -393,3 +393,17 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 .chat .btn.y{min-height:46px}
 .note{font-size:13px;color:var(--mute)}
 [hidden]{display:none!important}
+
+/* compartilhar */
+.shr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px}
+.btn.wa{background:#1fa855;color:#fff}
+.btn.wa:hover{background:#178a45}
+.shmsg{font-size:14px;font-weight:600;color:var(--g)}
+.shrecv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;background:var(--chip);border:2px solid var(--g);border-radius:20px;padding:18px 20px;margin:0 0 20px}
+.shrecv h3{font-size:26px}
+.shrecv p{margin:4px 0 0;color:var(--mute)}
+.shbtns{display:flex;flex-wrap:wrap;gap:8px}
+.shbtns .btn{background:var(--g);color:#fff}
+.shlist{grid-column:1/-1;display:grid;gap:10px}
+@media(max-width:700px){.shrecv{grid-template-columns:minmax(0,1fr)}}
+#shared{scroll-margin-top:84px}

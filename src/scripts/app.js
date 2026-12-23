@@ -109,14 +109,28 @@ function renderRes(){
   $('#rbody').innerHTML=done.length?done.map(m=>card(m,1)).join(''):`<div class="empty">${t('rNone')}</div>`;
 }
 function tick(){const ms=Math.max(0,new Date('2027-06-24T15:00:00-03:00')-new Date());if(!ms){$('.cdw').innerHTML=`<div><b style="font-size:30px">${t('cdL')}</b></div>`;return}$('#cdD').textContent=Math.floor(ms/864e5);$('#cdH').textContent=Math.floor(ms/36e5)%24}
+const cleanUrl=()=>{try{const u=new URL(location.href);u.searchParams.delete('jogos');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
+const SITE='https://www.suacopanobrasil.com.br/';
+const shLine=m=>`• ${dfmt(m.date,{weekday:'short'}).replace(/[.,]/g,'')} ${dfmt(m.date,{day:'2-digit',month:'2-digit'})} · ${m.time} · ${TM[m.a]?tn(m.a):slot(m.a)} × ${TM[m.b]?tn(m.b):slot(m.b)} · ${CITY[m.city][0]}`;
+function shareText(list){const top=list.slice(0,12),more=list.length-top.length;
+  return `${t('shHead')}\n\n${top.map(shLine).join('\n')}${more>0?'\n'+t('shPlus')(more):''}\n\n${t('shFoot')}\n${SITE}?jogos=${list.map(m=>m.n).join(',')}`}
+let shared=(()=>{try{const q=new URLSearchParams(location.search).get('jogos');if(!q)return[];return [...new Set(q.split(',').map(Number))].filter(n=>M.some(m=>m.n==n))}catch(e){return[]}})();
+function renderShared(){const box=$('#shared');const todo=shared.filter(n=>!fav.has(n));
+  if(!todo.length){box.hidden=true;box.innerHTML='';return}
+  const ms=M.filter(m=>todo.includes(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${t('shRecvP')}</p></div><div class="shbtns"><button class="btn y" id="shAdd">${t('shAdd')}</button><button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
+const waIco='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.3 3.6 1.4.6 2 .6 2.7.5.7-.1 1.5-.6 1.7-1.2.2-.5.2-1 .1-1.2l-.3-.2z"/></svg>';
 function renderMine(){
   const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   $$('#mytabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mv==mview));
+  renderShared();$('#shbar')?.remove();
   if(!list.length){$('#mstats').innerHTML='';$('#mbody').innerHTML=`<div class="mempty"><p>${t('myE')}</p><button class="btn" id="pinBra">${t('myB')}</button></div>`;return}
   const cities=[...new Set(list.map(m=>m.city))],d0=list[0].date,d1=list[list.length-1].date;
   const span=Math.round((new Date(d1)-new Date(d0))/864e5)+1,S=t('mS');
   $('#mstats').innerHTML=[[list.length,S[0]],[cities.length,S[1]],[dfmt(d0,{day:'2-digit',month:'2-digit'}),S[2]],[span,S[3]]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   const clr=`<p style="margin-top:14px"><button class="pill" id="clrMine">${t('myCl')}</button></p>`;
+  const shr=`<div class="shr"><a class="btn wa" id="shWa" href="https://wa.me/?text=${encodeURIComponent(shareText(list))}" target="_blank" rel="noopener">${waIco}${t('shWa')}</a><button class="pill" id="shMore">${navigator.share?t('shMore'):t('shCopy')}</button><span class="shmsg" id="shMsg" role="status"></span></div>`;
+  $('#mstats').insertAdjacentHTML('afterend',shr.replace('class="shr"','class="shr" id="shbar"'));
   if(mview=='list'){$('#mbody').innerHTML=list.map(m=>card(m,1)).join('')+clr;return}
   if(mview=='cal'){$('#mbody').innerHTML=calHTML(list,0)+clr;return}
   const cnt={},ord={};list.forEach((m,i)=>{cnt[m.city]=(cnt[m.city]||0)+1;(ord[m.city]=ord[m.city]||[]).push(m)});
@@ -283,6 +297,10 @@ document.addEventListener('click',e=>{
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){M.filter(isBra).forEach(m=>fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));render();return}
+  if(e.target.closest('#shAdd')){shared.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));shared=[];cleanUrl();mview='list';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
+  if(e.target.closest('#shNo')){shared=[];cleanUrl();renderShared();return}
+  if(e.target.closest('#shMore')){const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),txt=shareText(list);
+    if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#shMsg').textContent=t('shCopied')}).catch(()=>{})}return}
   if(e.target.closest('#clrMine')){fav.clear();st.set('bia-fav','[]');render();return}
   const c=e.target.closest('.city');if(c)pickCity(c.dataset.city);
   const q=e.target.closest('.sg button');if(q){q.parentNode.remove();say(q.dataset.q,'u');answer(q.dataset.q)}
@@ -358,3 +376,4 @@ if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:
 else acctUI();
 
 applyLang();
+if(shared.length)setTimeout(()=>$("#shared").scrollIntoView({behavior:"smooth"}),300);
