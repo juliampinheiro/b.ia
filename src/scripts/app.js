@@ -15,6 +15,13 @@ function renderIdols(){
 let L='pt',view='list',fav=new Set(),onlyFav=false;
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){};if(k=='bia-fav'||k=='bia-lang')queueSync()}};
 try{fav=new Set(JSON.parse(st.get('bia-fav')||'[]'))}catch(e){}
+// Favoritar exige conta: sem login, guarda o pedido, abre o login e aplica na volta.
+function wantFav(ns,back,go){if(sb&&!user){try{localStorage.setItem('bia-pend',JSON.stringify(ns));localStorage.setItem('bia-back',back||'jogos')}catch(e){}
+    if(go)$('#lgGoogle').click();else{openLogin();lgMsg(t('lgNeed'))}return false}
+  ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));return true}
+function applyPend(){let ns=[],back='';try{ns=JSON.parse(localStorage.getItem('bia-pend')||'[]');back=localStorage.getItem('bia-back')||'';localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}
+  if(!ns.length)return;ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));render();if(back)setTimeout(()=>{const el=document.getElementById(back);if(el)el.scrollIntoView({behavior:'smooth'})},400)}
+const dropPend=()=>{try{localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}};
 L=st.get('bia-lang')||(navigator.language||'pt').slice(0,2)==='en'&&'en'||'pt';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const t=k=>T[L][k];
@@ -118,7 +125,7 @@ let shared=(()=>{try{const q=new URLSearchParams(location.search).get('jogos');i
 function renderShared(){const box=$('#shared');const todo=shared.filter(n=>!fav.has(n));
   if(!todo.length){box.hidden=true;box.innerHTML='';return}
   const ms=M.filter(m=>todo.includes(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${user||!sb?t('shRecvP'):t('shRecvL')}</p></div><div class="shbtns">${user||!sb?`<button class="btn y" id="shAdd">${t('shAdd')}</button>`:`<button class="btn y" id="shLog">${t('shLog')}</button><button class="pill" id="shAdd">${t('shLocal')}</button>`}<button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
+  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${user||!sb?t('shRecvP'):t('shRecvL')}</p></div><div class="shbtns">${user||!sb?`<button class="btn y" id="shAdd">${t('shAdd')}</button>`:`<button class="btn y" id="shLog">${t('shLog')}</button>`}<button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
 const waIco='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.3 3.6 1.4.6 2 .6 2.7.5.7-.1 1.5-.6 1.7-1.2.2-.5.2-1 .1-1.2l-.3-.2z"/></svg>';
 function renderMine(){
   const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -253,7 +260,7 @@ function answer(q){
   }
   if(!any){say(t('notFound'),'b');return}
   list.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  if(pin||unpin){const ids=nums.length?list:list;ids.forEach(m=>unpin?fav.delete(m.n):fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));
+  if(pin||unpin){if(!unpin&&sb&&!user){wantFav(list.map(m=>m.n),'meus');say(t('lgNeed'),'b');return}list.forEach(m=>unpin?fav.delete(m.n):fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));
     say((unpin?(P?'Tirei de Meus jogos: ':'Removed from My matches: '):(P?'Fixei em Meus jogos: ':'Pinned to My matches: '))+list.map(m=>m.n).join(', ')+(P?'. Veja na seção Meus jogos, no calendário ou no mapa.':'. See them in My matches, on the calendar or map.'),'b');render();return}
   if(!list.length){say(P?'Não achei jogos com essa combinação. Tente só a seleção, a cidade ou a data.':'No matches for that combination. Try just a team, a city or a date.','b');return}
   const head=[];
@@ -264,7 +271,7 @@ function answer(q){
   if(list.length>1)tail.push((P?'Cidades: ':'Cities: ')+cs.map(k=>`${CITY[k][0]} (${CITY[k][1]})`).join(', ')+'.');
   if(nums.length){const miss=nums.filter(n=>!list.some(m=>m.n==n));if(miss.length)tail.push((P?'Não existe o jogo ':'There is no match ')+miss.join(', ')+'.')}
   say([...head,...list.slice(0,20).map(line),list.length>20?(P?`… e mais ${list.length-20}. Veja tudo na tabela.`:`… and ${list.length-20} more. See the schedule.`):'',...tail].filter(Boolean).join('\n'),'b');
-  if(nums.length>1&&!list.every(m=>fav.has(m.n))){const b=document.createElement('button');b.className='pill';b.style.alignSelf='flex-start';b.textContent=P?'★ Fixar estes jogos em Meus jogos':'★ Pin these to My matches';b.onclick=()=>{list.forEach(m=>fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));b.remove();say(P?'Pronto! Estão em Meus jogos.':'Done! They are in My matches.','b');render()};log.appendChild(b);log.scrollTop=log.scrollHeight}
+  if(nums.length>1&&!list.every(m=>fav.has(m.n))){const b=document.createElement('button');b.className='pill';b.style.alignSelf='flex-start';b.textContent=P?'★ Fixar estes jogos em Meus jogos':'★ Pin these to My matches';b.onclick=()=>{if(!wantFav(list.map(m=>m.n),'meus')){say(t('lgNeed'),'b');return}b.remove();say(P?'Pronto! Estão em Meus jogos.':'Done! They are in My matches.','b');render()};log.appendChild(b);log.scrollTop=log.scrollHeight}
   // sync table filters
   Object.values(F).forEach(e=>e.value='');onlyFav=false;
   if(list.length==1)F.num.value=list[0].n;
@@ -290,15 +297,15 @@ $('#clear').onclick=()=>{Object.values(F).forEach(e=>e.value='');onlyFav=false;r
 $('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
 $('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='BRA';setView('list');$('#jogos').scrollIntoView({behavior:'smooth'})};
 document.addEventListener('click',e=>{
-  const s=e.target.closest('[data-fav]');if(s){const n=+s.dataset.fav;fav.has(n)?fav.delete(n):fav.add(n);st.set('bia-fav',JSON.stringify([...fav]));render();return}
+  const s=e.target.closest('[data-fav]');if(s){const n=+s.dataset.fav;if(fav.has(n)){fav.delete(n);st.set('bia-fav',JSON.stringify([...fav]))}else if(!wantFav([n],s.closest('section')?.id))return;render();return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
   const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
   const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
-  if(e.target.closest('#pinBra')){M.filter(isBra).forEach(m=>fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));render();return}
-  if(e.target.closest('#shLog')){shared.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));shared=[];cleanUrl();renderShared();$('#lgGoogle').click();return}
-  if(e.target.closest('#shAdd')){shared.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));shared=[];cleanUrl();mview='list';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
+  if(e.target.closest('#pinBra')){if(wantFav(M.filter(isBra).map(m=>m.n),'meus'))render();return}
+  if(e.target.closest('#shLog')){const ns=shared;shared=[];cleanUrl();renderShared();wantFav(ns,'meus',1);return}
+  if(e.target.closest('#shAdd')){if(!wantFav(shared,'meus'))return;shared=[];cleanUrl();mview='list';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
   if(e.target.closest('#shNo')){shared=[];cleanUrl();renderShared();return}
   if(e.target.closest('#shMore')){const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),txt=shareText(list);
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#shMsg').textContent=t('shCopied')}).catch(()=>{})}return}
@@ -365,15 +372,15 @@ function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle
 function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);
   if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
-$('#lgx').onclick=()=>$('#lgw').hidden=true;
-$('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw')$('#lgw').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#lgw').hidden=true});
+$('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
+$('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw'){$('#lgw').hidden=true;dropPend()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#lgw').hidden){$('#lgw').hidden=true;dropPend()}});
 $('#lgGoogle').onclick=async()=>{if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
-if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user)pull()}).catch(()=>acctUI());
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was){pull();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user)prof=null})}
+if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user){applyPend();pull()}}).catch(()=>acctUI());
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was){applyPend();pull();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user)prof=null})}
 else acctUI();
 
 applyLang();
