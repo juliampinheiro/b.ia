@@ -364,7 +364,7 @@ $('#ctSkip').onclick=()=>{if(prof&&prof.contact_asked){$('#lgw').hidden=true;ret
 $('#ctDel').onclick=()=>saveContact({phone:null,instagram:null,group_optin:false,optin_at:null},t('ctDeleted'));
 $('#lgEdit').onclick=()=>openContact();
 const esc=x=>String(x||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function acctUI(){renderShared();const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
+function acctUI(){renderShared();$('#lgOut2').hidden=!user;const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
   if(user){const m=user.user_metadata||{},nm=(m.full_name||m.name||user.email||'').split(/[ @]/)[0],pic=m.avatar_url||m.picture;
     b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:`<b class="ini">${esc(nm.charAt(0).toUpperCase())}</b>`)+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
   else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
@@ -372,6 +372,7 @@ function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle
 function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);
   if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
+$('#lgOut2').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;fav.clear();try{localStorage.removeItem('bia-fav')}catch(e){}acctUI();render();scrollTo({top:0,behavior:'smooth'})};
 $('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
 $('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw'){$('#lgw').hidden=true;dropPend()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#lgw').hidden){$('#lgw').hidden=true;dropPend()}});

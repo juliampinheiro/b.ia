@@ -345,7 +345,7 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin-top:12px;background:#ffffff22}
 .bar i{display:block;background:var(--y)}
 footer{background:#041c12;color:#cfe0d5;font-size:14px}
-footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
+footer .wrap{padding-top:28px;padding-bottom:104px;display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
 /* chat */
 .fab{position:fixed;right:18px;bottom:18px;z-index:30;border:0;border-radius:999px;padding:12px 18px 12px 12px;background:var(--y);color:#0d1f17;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px #0006;min-height:52px}
 .fab .av{width:32px;height:32px;border-radius:50%;background:#0d1f17;color:var(--y);display:grid;place-items:center;font:900 17px var(--d)}
@@ -407,3 +407,5 @@ footer .wrap{padding-top:28px;padding-bottom:40px;display:flex;flex-wrap:wrap;ga
 .shlist{grid-column:1/-1;display:grid;gap:10px}
 @media(max-width:700px){.shrecv{grid-template-columns:minmax(0,1fr)}}
 #shared{scroll-margin-top:84px}
+.flk{background:none;border:0;padding:8px 0;min-height:40px;color:inherit;opacity:.75;text-decoration:underline;font-size:14px;cursor:pointer}
+.flk:hover{opacity:1}
