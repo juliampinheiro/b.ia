@@ -108,7 +108,7 @@ function renderRes(){
   const done=M.filter(m=>RESULTS[m.n]).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   $('#rbody').innerHTML=done.length?done.map(m=>card(m,1)).join(''):`<div class="empty">${t('rNone')}</div>`;
 }
-function tick(){const ms=Math.max(0,new Date('2027-06-24T15:00:00-03:00')-new Date());if(!ms){$('.cdw').innerHTML=`<div><b style="font-size:30px">${t('cdL')}</b></div>`;return}$('#cdD').textContent=Math.floor(ms/864e5);$('#cdH').textContent=Math.floor(ms/36e5)%24}
+function tick(){const ms=Math.max(0,new Date('2027-06-24T16:00:00-03:00')-new Date());if(!ms){$('.cdw').innerHTML=`<div><b style="font-size:30px">${t('cdL')}</b></div>`;return}$('#cdD').textContent=Math.floor(ms/864e5);$('#cdH').textContent=Math.floor(ms/36e5)%24}
 const cleanUrl=()=>{try{const u=new URL(location.href);u.searchParams.delete('jogos');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
 const SITE='https://www.suacopanobrasil.com.br/';
 const shLine=m=>`• ${dfmt(m.date,{weekday:'short'}).replace(/[.,]/g,'')} ${dfmt(m.date,{day:'2-digit',month:'2-digit'})} · ${m.time} · ${TM[m.a]?tn(m.a):slot(m.a)} × ${TM[m.b]?tn(m.b):slot(m.b)} · ${CITY[m.city][0]}`;
@@ -236,7 +236,7 @@ function answer(q){
   const mine=/meus jogos|minha lista|my matches|my games|fixad|favorit/.test(s);
   const pin=/\b(fixa|fixar|pinar|pina|salva|salvar|guardar|adicion|pin|save|add)/.test(s);
   const unpin=/\b(tira|tirar|remove|remover|desfixa|unpin)/.test(s);
-  if(/quando (comeca|e a copa|termina)|when (does|is) the cup|datas da copa/.test(s)&&!teams.length){say(P?'A Copa vai de 24 de junho a 25 de julho de 2027. A abertura é Brasil × Nova Zelândia, dia 24/06 às 15:00 no Maracanã, e a final é dia 25/07, também no Maracanã.':'The Cup runs 24 June to 25 July 2027. It opens with Brazil × New Zealand on 24 June at 15:00 at Maracanã, and the final is on 25 July, also at Maracanã.','b');return}
+  if(/quando (comeca|e a copa|termina)|when (does|is) the cup|datas da copa/.test(s)&&!teams.length){say(P?'A Copa vai de 24 de junho a 25 de julho de 2027. A abertura é Brasil × Nova Zelândia, dia 24/06 às 16:00 no Maracanã, e a final é dia 25/07, também no Maracanã.':'The Cup runs 24 June to 25 July 2027. It opens with Brazil × New Zealand on 24 June at 16:00 at Maracanã, and the final is on 25 July, also at Maracanã.','b');return}
   if(/como funciona|how does it work|quantos passam|regulamento|format/.test(s)){say(P?'São 32 seleções em 8 grupos de 4. Todas jogam contra todas do grupo e as 2 primeiras vão para as oitavas. Daí em diante é mata-mata: quem perde sai, empate vai para prorrogação e pênaltis.':'32 teams in 8 groups of 4. Each plays the others in its group and the top 2 reach the round of 16. From there it is knockout: lose and you are out, draws go to extra time and penalties.','b');return}
   if(wantGroupOf&&teams.length){say(teams.map(tm=>{const g=Object.keys(GROUPS).find(g=>GROUPS[g].includes(tm));return `${tn(tm)}: ${t('group')} ${g} · ${GROUPS[g].map(tn).join(', ')}`}).join('\n'),'b');F.team.value='';F.grp.value=Object.keys(GROUPS).find(g=>GROUPS[g].includes(teams[0]));render();return}
   // build list
