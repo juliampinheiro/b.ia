@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 ---
 <Base>
 <header><div class="wrap">
-  <a class="logo" href="#" id="home" aria-label="b.IA, voltar ao início">b<i>.</i>IA<small data-t="tag"></small></a>
+  <a class="logo" href="#" id="home" aria-label="Sua Copa no Brasil, voltar ao início">SUA&nbsp;C<svg class="fld" viewBox="0 0 120 186" aria-hidden="true"><rect width="120" height="186" rx="42" fill="#e66a46"/><g fill="none" stroke="#f0eade" stroke-width="10"><rect x="15" y="15" width="90" height="156" rx="28"/><path d="M15 93H105"/><circle cx="60" cy="93" r="20"/><path d="M36 15V40H84V15M36 171V146H84V171"/></g></svg>PA&nbsp;NO&nbsp;BRASIL<small data-t="tag"></small></a>
   <nav>
     <a href="#jogos" data-t="navGames"></a>
     <a href="#classificacao" data-t="navRes"></a>
@@ -28,7 +28,7 @@ import Base from '../layouts/Base.astro';
   <div class="mapbox glass">
     <svg id="map" viewBox="0 0 420 420" role="img" aria-label="Mapa do Brasil com as 8 cidades-sede">
       <defs>
-        <linearGradient id="landg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff55"/><stop offset=".55" stop-color="#ffffff22"/><stop offset="1" stop-color="#ffd21f33"/></linearGradient>
+        <linearGradient id="landg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff55"/><stop offset=".55" stop-color="#ffffff22"/><stop offset="1" stop-color="#e66a4633"/></linearGradient>
         <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd21f"/><stop offset="1" stop-color="#b98400"/></linearGradient>
         <linearGradient id="gold2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8c9"/><stop offset="1" stop-color="#d9a400"/></linearGradient>
         <linearGradient id="mal" x1="0" x2="1"><stop offset="0" stop-color="#0b5a35"/><stop offset=".5" stop-color="#18a463"/><stop offset="1" stop-color="#053d24"/></linearGradient>
@@ -37,22 +37,16 @@ import Base from '../layouts/Base.astro';
         <filter id="soft"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <path class="land" id="land"/>
-      <g class="trophy" transform="translate(140 52) scale(1.12)"><g class="tfl">
-        <ellipse cx="0" cy="186" rx="64" ry="9" fill="#00000055"/>
-        <path d="M-40 150H40L48 180H-48Z" fill="url(#mal)"/>
-        <rect x="-42" y="148" width="84" height="6" rx="2" fill="url(#gold)"/>
-        <rect x="-50" y="176" width="100" height="7" rx="2" fill="url(#gold)"/>
-        <rect x="-45" y="163" width="90" height="3" fill="#ffdf0088"/>
-        <path d="M-9 112H9L15 148H-15Z" fill="url(#gold)"/>
-        <ellipse cx="0" cy="128" rx="14" ry="5" fill="url(#gold2)"/>
-        <path d="M-46 56C-82 54-80 100-30 104" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
-        <path d="M46 56C82 54 80 100 30 104" fill="none" stroke="url(#gold2)" stroke-width="7" stroke-linecap="round"/>
-        <path d="M-50 46H50C50 92 32 114 0 117C-32 114-50 92-50 46Z" fill="url(#bowl)"/>
-        <path d="M-40 54C-40 84-28 102-10 108C-30 96-34 76-32 54Z" fill="#fffbe0" opacity=".55"/>
-        <ellipse cx="0" cy="46" rx="50" ry="8" fill="url(#gold2)" stroke="#a87800" stroke-width="1"/>
-        <circle cx="0" cy="22" r="21" fill="url(#ballg)"/>
-        <path d="M0 10l8 6-3 9h-10l-3-9zM-8 16l-11-2M8 16l11-2M5 25l6 9M-5 25l-6 9M0 10V2" fill="none" stroke="#9a6d00" stroke-width="1.4" stroke-linejoin="round"/>
-        <circle cx="-7" cy="14" r="5" fill="#fff" opacity=".5"/>
+      <g class="trophy" transform="translate(140 60) scale(1.1)"><g class="tfl">
+        <ellipse cx="0" cy="192" rx="62" ry="9" fill="#00000055"/>
+        <g transform="rotate(-8 0 93)">
+          <rect x="-60" y="0" width="120" height="186" rx="42" fill="#e66a46"/>
+          <g fill="none" stroke="#f0eade" stroke-width="8">
+            <rect x="-45" y="15" width="90" height="156" rx="28"/>
+            <path d="M-45 93H45"/><circle cx="0" cy="93" r="20"/>
+            <path d="M-24 15V40H24V15M-24 171V146H24V171"/>
+          </g>
+        </g>
       </g></g>
       <g id="cities"></g>
     </svg>
