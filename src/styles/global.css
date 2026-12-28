@@ -256,7 +256,7 @@ main .wrap{padding-top:28px;padding-bottom:60px}
 /* match list */
 .day h3{font-size:26px;margin:22px 0 10px;display:flex;gap:10px;align-items:baseline}
 .day h3 small{font:500 14px Archivo;color:var(--mute)}
-.m{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.m{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
 .m.br{border-color:#cf5733;box-shadow:inset 4px 0 0 var(--y)}
 .num{text-align:center;font:800 13px Archivo;color:var(--mute)}
 .num b{display:block;font:400 30px/1 var(--d);color:var(--ink)}
@@ -417,7 +417,8 @@ footer .wrap{padding-top:28px;padding-bottom:104px;display:flex;flex-wrap:wrap;g
 .hero h1 em{color:#e66a46}
 
 /* vou ao estádio */
-.goi{display:inline-flex;align-items:center;margin-top:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:11px;padding:0 14px;min-height:44px;font-weight:700;font-size:15px}
+.goi{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--y);color:#20252b;border-radius:12px;padding:0 16px;min-height:46px;min-width:174px;font-weight:700;font-size:15.5px;white-space:nowrap}
+.goi:hover{background:#f0805e}.goi svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .goi[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mlh{font-size:26px;margin:28px 0 6px}.mlh+.note{font-size:15px;margin:0 0 14px;max-width:68ch}
 
@@ -597,7 +598,7 @@ nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decorat
 .toast:not(.on){width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
 .toast.on{top:auto;bottom:28px}@media(max-width:720px){.toast.on{bottom:86px}}
 /* a seção chega com o título abaixo do menu fixo */
-#jogos,#classificacao,#historia{scroll-margin-top:44px}
+#jogos,#classificacao,#historia{scroll-margin-top:52px}
 .pf-g h4 span{font-weight:500}
 
 /* jornada: cartão, boas-vindas e barra guia */
@@ -624,3 +625,8 @@ nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decorat
 .jr-bar{bottom:calc(74px + env(safe-area-inset-bottom));width:calc(100% - 20px);flex-wrap:wrap;gap:6px 10px;padding:10px 40px 10px 14px}.jr-tx{flex:1 1 150px}.jr-tx b{font-size:15px}.jr-dots{display:none}.jr-bt{margin-left:auto}.jr-bt .btn{padding:10px 14px}.jr-x{right:0;width:40px}
 .mysub button{font-size:15px;padding:0 2px;white-space:nowrap}
 .jron .toast.on{bottom:176px}.jron footer{padding-bottom:230px}}
+
+/* cartão do jogo: dados à esquerda, ações à direita; sem espaço, as ações vão para uma linha só delas */
+.m>.num{flex:0 0 64px}.m>div:nth-child(2){flex:999 1 200px;min-width:0}
+.mact{flex:1 1 226px;display:flex;align-items:center;justify-content:flex-end;gap:6px}.mact .goi{flex:1 1 174px}.mact:not(:has(.goi)){flex:0 0 44px}
+.goi[aria-pressed=true]:hover{background:var(--ink)}

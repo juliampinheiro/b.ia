@@ -74,13 +74,14 @@ function filtered(){
   return M.filter(m=>(!v.team||m.a==v.team||m.b==v.team)&&(!v.num||m.n==+v.num)&&(!v.date||m.date==v.date)&&(!v.city||m.city==v.city)&&(!v.grp||m.g==v.grp)&&(!v.stage||m.st==v.stage)&&(!onlyFav||fav.has(m.n)))
    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 }
+const TICKET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6h18v2a4 4 0 000 8v2H3v-2a4 4 0 000-8zM14 6v12" /></svg>';
 function card(m,wd){
   const c=CITY[m.city];
   return `<article class="m${isBra(m)?' br':''}${m.n==1?' op':''}">
     <div class="num">${t('match')}<b>${m.n}</b></div>
     <div><div class="teams">${side(m.a)}${RESULTS[m.n]?`<span class="score">${RESULTS[m.n][0]} – ${RESULTS[m.n][1]}${RESULTS[m.n].length>2?` <small style="font-size:14px">(${RESULTS[m.n][2]}–${RESULTS[m.n][3]} pen)</small>`:''}</span>`:'<span class="vs">×</span>'}${side(m.b)}</div>
-    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}</div>${RESULTS[m.n]?'':`<button class="goi" data-going="${m.n}" aria-pressed="${going.has(m.n)}">${going.has(m.n)?'✓ ':''}${grp?grp.goLabel():''}</button>`}</div>
-    <button class="star" data-fav="${m.n}" aria-pressed="${fav.has(m.n)}" aria-label="${t('fav')}" title="${t('fav')}">${fav.has(m.n)?'★':'☆'}</button>
+    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}</div></div>
+    <div class="mact">${RESULTS[m.n]?'':`<button class="goi" data-going="${m.n}" aria-pressed="${going.has(m.n)}">${going.has(m.n)?'<b aria-hidden="true">✓</b>':TICKET}${grp?grp.goLabel():''}</button>`}<button class="star" data-fav="${m.n}" aria-pressed="${fav.has(m.n)}" aria-label="${t('fav')}" title="${t('fav')}">${fav.has(m.n)?'★':'☆'}</button></div>
   </article>`;
 }
 function renderList(list){
