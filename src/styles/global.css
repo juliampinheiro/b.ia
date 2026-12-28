@@ -533,3 +533,4 @@ footer .wrap{padding-top:28px;padding-bottom:104px;display:flex;flex-wrap:wrap;g
 nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decoration:underline}
 .igc{display:none;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
 @media(max-width:980px){nav a.igh{display:none}.igc{display:inline-flex}}
+@media(max-width:420px){header .logo{font-size:23px}header .wrap{gap:8px}}
