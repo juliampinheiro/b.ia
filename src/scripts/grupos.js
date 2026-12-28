@@ -19,7 +19,7 @@ const demo=(()=>{
   const PF={a:{team:'BRA',club:'Corinthians',avatar:'4.7.0.4.0'},c:{nick:'Cacau',team:'BRA',club:'Ferroviária',avatar:'6.9.0.4.1'},d:{team:'ARG',avatar:'2.4.5.1.0'},l:{nick:'Lili',team:'JPN',club:'Bahia',avatar:'1.11.4.8.1'}};
   const mk=(id,owner)=>({id,name:P[id][0],fav:P[id][1],going:P[id][2],owner}),me=owner=>({id:'me',me:true,name:'',fav:[],going:[],owner});
   let gs=null;try{gs=JSON.parse(ls.get('bia-demo-gs'))}catch(e){}
-  if(!Array.isArray(gs))gs=[{id:'g1',name:'Arquibancada das amigas',code:'exemplo',owner:true,members:[me(true),mk('a'),mk('c'),mk('d'),mk('l')]}];
+  if(!Array.isArray(gs))gs=x.NOVO?[]:[{id:'g1',name:'Arquibancada das amigas',code:'exemplo',owner:true,members:[me(true),mk('a'),mk('c'),mk('d'),mk('l')]}];
   const save=()=>ls.set('bia-demo-gs',JSON.stringify(gs)),code=()=>Math.random().toString(36).slice(2,12)+'demo',find=c=>gs.find(q=>q.code==c);
   const fail=m=>{throw new Error(m)};
   return {
@@ -43,7 +43,7 @@ async function load(){
     if(!S.gs.some(q=>q.id==S.cur)){S.cur=S.gs[0]?S.gs[0].id:null;S.sel=[]}
     const ids=group()?group().members.map(m=>m.id):[];S.sel=S.sel.filter(i=>ids.includes(i))
   }catch(e){if(n!=seq)return;if(!S.gs)S.err=errText(e)}
-  render()}
+  render();x.changed()}
 async function run(fn){if(S.busy)return;S.busy=true;S.msg='';render();try{await fn()}catch(e){S.msg=errText(e)}S.busy=false;render()}
 const open=id=>{S.cur=id;S.sel=[];S.tab='jogos'};
 const join=code=>run(async()=>{const id=await rpc('group_join',{invite:code});S.inv=null;cleanUrl();open(id);S.panel='';await load();go()});
@@ -235,7 +235,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
 // Atualiza os planos das amigas quando a pessoa volta para a aba
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.gs&&Date.now()-last>3e4)load()});
 {let c='';try{c=new URLSearchParams(location.search).get('grupo')||''}catch(e){}if(/^[a-z0-9]{6,40}$/.test(c))readInvite(c)}
-return {render,
+return {render,count:()=>S.gs?S.gs.length:0,
   needGo:()=>g('needGo'),goLabel:()=>g('go'),
   // depois do login: conclui o que a pessoa tinha pedido (entrar ou criar) e carrega os grupos
   onLogin(){const j=ls.take('bia-join'),n=ls.take('bia-newgrp');if(j){join(j);return}load().then(()=>{if(n){go();setTimeout(()=>document.getElementById('gpName')?.focus({preventScroll:true}),500)}})},

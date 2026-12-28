@@ -46,3 +46,7 @@ Em `localhost` e nos endereços de prévia `*.vercel.app` o login é simulado e 
 ## Perfil
 
 O perfil fica em `profiles` (`nick`, `team`, `club`, `avatar`), criado por `supabase/perfil.sql`, que precisa ser rodado **antes** de publicar. O avatar é guardado como cinco números (`pele.cabelo.cor.detalhes.camisa`), então a ordem das listas em `src/scripts/avatar.js` não pode mudar: opções novas entram no fim. As camisas são desenhos nas cores de cada seleção, sem escudo nem marca.
+
+## Jornada "Monte a sua Copa"
+
+`src/scripts/jornada.js` (textos em `src/data/i18n-jornada.js`) guia a pessoa em três passos: perfil, jogos e grupo. A janela de boas-vindas abre no primeiro login de quem ainda não tem perfil, exceto quando a pessoa chega por um convite. O passo atual fica só no navegador (`bia-jr`). Na prévia, `?novo=1` começa do zero.

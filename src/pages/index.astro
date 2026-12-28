@@ -5,10 +5,10 @@ import Base from '../layouts/Base.astro';
 <header><div class="wrap">
   <a class="logo" href="#" id="home" aria-label="Sua Copa no Brasil, voltar ao início">SUA&nbsp;C<svg class="fld" viewBox="0 0 120 186" aria-hidden="true"><rect width="120" height="186" rx="42" fill="#e66a46"/><g fill="none" stroke="#f0eade" stroke-width="10"><rect x="15" y="15" width="90" height="156" rx="28"/><path d="M15 93H105"/><circle cx="60" cy="93" r="20"/><path d="M36 15V40H84V15M36 171V146H84V171"/></g></svg>PA&nbsp;NO&nbsp;BRASIL<small data-t="tag"></small></a>
   <nav>
-    <a href="#jogos" data-t="navGames"></a>
-    <a href="#classificacao" data-t="navRes"></a>
     <div class="navd"><button type="button" id="navMy" aria-expanded="false" aria-controls="navm"><span data-t="navMy"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
       <div class="navm" id="navm" hidden><a href="#meus" data-t="navMine"></a><a href="#grupos" data-t="navGrp"></a><a href="#perfil" data-t="navPf"></a></div></div>
+    <a href="#jogos" data-t="navGames"></a>
+    <a href="#classificacao" data-t="navRes"></a>
     <a href="#historia" data-t="navIdols"></a>
     <a class="ig igh" href="https://www.instagram.com/suacopanobrasil" target="_blank" rel="noopener" aria-label="Instagram @suacopanobrasil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a>
     <button class="acct" id="acct" hidden></button>
@@ -23,7 +23,8 @@ import Base from '../layouts/Base.astro';
     <h1><span data-t="h1a"></span><em data-t="h1b"></em></h1>
     <p class="lead" data-t="lead"></p>
     <div class="cta">
-      <button class="btn y" id="goBra" data-t="ctaBra"></button>
+      <button class="btn y" id="ctaMine" data-jr="cta"></button>
+      <button class="btn w" id="goBra" data-t="ctaBra"></button>
       <a class="btn w" href="#jogos" data-t="ctaAll"></a>
       <a class="ig igc" href="https://www.instagram.com/suacopanobrasil" target="_blank" rel="noopener" aria-label="Instagram @suacopanobrasil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a>
     </div>
@@ -69,6 +70,7 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="cdw" aria-live="off"><div><b id="cdD">0</b><span data-t="cdDays"></span></div><div><b id="cdH">0</b><span data-t="cdHours"></span></div></div>
   </a>
+  <div class="jr-card" data-jrcard="home" hidden></div>
   <div class="kpis" id="kpis"></div>
 <div class="how" id="como">
   <h3 data-t="howT"></h3>
@@ -132,6 +134,7 @@ import Base from '../layouts/Base.astro';
 
 <div id="minha">
 <div class="myhd"><div class="wrap"><h2 data-t="navMy"></h2><div class="mysub" id="mysub" role="tablist"><button role="tab" data-my="meus" aria-controls="meus" aria-selected="true" data-t="navMine"></button><button role="tab" data-my="grupos" aria-controls="grupos" aria-selected="false" data-t="navGrp"></button><button role="tab" data-my="perfil" aria-controls="perfil" aria-selected="false" data-t="navPf"></button></div></div></div>
+<div class="wrap jr-in"><div class="jr-card" data-jrcard="minha" hidden></div></div>
 <section class="mine" id="meus"><div class="wrap">
   <div class="sec-h">
     <div><h2 data-t="myT"></h2><p data-t="myS"></p></div>
@@ -168,12 +171,13 @@ import Base from '../layouts/Base.astro';
 </div></footer>
 
 <nav class="mnav" aria-label="Menu">
-  <button data-m="jogos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span data-t="navGames"></span></button>
   <button data-m="minha"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span data-t="navMy"></span></button>
+  <button data-m="jogos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span data-t="navGames"></span></button>
   <button data-m="classificacao"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="navRes"></span></button>
   <button data-m="chat" class="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>b.IA</span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
+<div class="jr-bar" id="jrBar" hidden></div>
 <div class="lgw" id="lgw" hidden>
   <div class="lg" role="dialog" aria-modal="true" aria-labelledby="lgT">
     <button type="button" class="lgx" id="lgx" aria-label="Fechar">×</button>
@@ -183,6 +187,7 @@ import Base from '../layouts/Base.astro';
     <div id="lgS3" hidden><button type="button" class="btn y lgfull" id="lgProf"></button>
       <div class="lgnav"><button type="button" data-lgo="meus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span data-t="navMine"></span><b id="lgNf"></b></button><button type="button" data-lgo="grupos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></svg><span data-t="navGrp"></span></button><button type="button" id="lgEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-t="ctEdit"></span></button></div>
       <p class="lgend"><button type="button" class="flk" id="lgOut3" data-t="lgSwitch"></button><button type="button" class="flk" id="lgOut" data-t="lgOut"></button></p></div>
+    <div id="lgS5" hidden></div>
     <form id="lgS4" hidden novalidate>
       <p data-t="ctP"></p>
       <label class="ctf"><span data-t="ctPhone"></span><input id="ctPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(11) 91234-5678"></label>

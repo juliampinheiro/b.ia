@@ -51,5 +51,5 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)ret
   if(k=='retry'){x.retry();return}
   if(k=='reset'){if(!sure){sure=true;render();return}save({nick:null,team:null,club:null,avatar:null},'gone');return}
   if(k=='3')d.av[3]^=v;else d.av[k]=v;touch();render()});
-return {render,onLogout(){d=null;dirty=false;msg='';sure=false},editLabel:()=>g(has(x.prof())?'edit':'make')}
+return {render,has:()=>has(x.prof()),submit(){box.querySelector('form')?.requestSubmit()},onLogout(){d=null;dirty=false;msg='';sure=false},editLabel:()=>g(has(x.prof())?'edit':'make')}
 }
