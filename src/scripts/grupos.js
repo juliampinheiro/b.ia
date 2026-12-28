@@ -81,14 +81,16 @@ function near(ps){const out=[],seen=new Set();
 const av=p=>p.pic?`<img class="gp-av" src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer">`:`<span class="gp-av" style="background:${p.col}" aria-hidden="true">${p.ini}</span>`;
 const avs=(ps,k=5)=>`<span class="gp-avs">${ps.slice(0,k).map(av).join('')}${ps.length>k?`<span class="gp-av" style="background:#5e5a53">+${ps.length-k}</span>`:''}</span>`;
 const btn=(a,v,label,c='pill',more='')=>`<button type="button" class="${c}" data-gp="${a}" data-gv="${esc(v)}" ${more}>${label}</button>`;
+// Só dá para marcar por você. Vendo os planos de outra pessoa, os botões somem para não parecer que são dela.
+const mineOn=()=>!S.sel.length||S.sel.includes((group().members.find(m=>m.me)||{}).id);
 function card(m,ps){const o=goers(m,ps),s=savers(m,ps),me=x.going.has(m.n),sv=x.fav.has(m.n);
   return `<article class="gp-c" id="gpj${m.n}"><div><div class="gp-wh">${x.t('match')} ${m.n}, ${wd(m.date)} ${dd(m.date)} ${g('at')} ${m.time}</div><div class="gp-vs">${vs(m)}</div><div class="gp-wh">${CITY[m.city][0]}, ${CITY[m.city][1]}</div></div>
   ${o.length?`<div class="gp-who">${avs(o)}<span>${g('goes')(nm(o),o.length)}</span></div>`:''}${s.length?`<div class="gp-who gp-mu">${avs(s)}<span>${g('saved')(nm(s),s.length)}</span></div>`:''}
-  <div class="gp-act">${btn('going',m.n,(me?'✓ ':'')+g('go'),'pill',`aria-pressed="${me}"`)}${btn('fav',m.n,sv?'★ '+g('svd'):'☆ '+g('sv'),'pill',`aria-pressed="${sv}"`)}</div></article>`}
+  ${mineOn()?`<div class="gp-me"><span>${g('mineL')}</span><div class="gp-act">${btn('going',m.n,(me?'✓ ':'')+g('goMe'),'pill',`aria-pressed="${me}"`)}${btn('fav',m.n,sv?'★ '+g('svd'):'☆ '+g('sv'),'pill',`aria-pressed="${sv}"`)}</div></div>`:me&&!o.some(p=>p.me)?`<p class="gp-too">✓ ${g('tooMe')}</p>`:''}</article>`}
 const cards=(ms,ps)=>`<div class="gp-cards">${ms.map(m=>card(m,ps)).join('')}</div>`;
 const empty=(t,b='')=>`<div class="gp-emp"><p>${t}</p>${b}</div>`;
 function vJogos(ps,all){const sel=S.sel.length,any=M.filter(m=>goers(m,ps).length+savers(m,ps).length);
-  if(sel==1)return any.length?`<h3>${g('of')(ps[0].me?g('youL'):ps[0].nm)}</h3>${cards(any,all)}`:empty(g('noneP')(ps[0].nm));
+  if(sel==1)return any.length?`<h3>${g('of')(ps[0].me?g('youL'):ps[0].nm)}</h3>${ps[0].me?'':`<p class="gp-hint gp-ro">${g('only')(ps[0].nm)}</p>`}${cards(any,all)}`:empty(g('noneP')(ps[0].nm));
   const need=sel||2,tg=M.filter(m=>goers(m,ps).length>=need),rest=any.filter(m=>!tg.includes(m)),nr=near(ps);
   return `<h3>${sel?g('same'):g('tog')}</h3>${tg.length?cards(tg,ps):all.length<2?empty(g('none1'),btn('panel','inv',g('invite'),'btn y')):empty(g('none'))}
   ${nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:''}

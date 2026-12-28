@@ -534,3 +534,7 @@ nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decorat
 .igc{display:none;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
 @media(max-width:980px){nav a.igh{display:none}.igc{display:inline-flex}}
 @media(max-width:420px){header .logo{font-size:23px}header .wrap{gap:8px}}
+
+/* grupo: a marcação é sempre de quem está usando */
+.gp-me{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:11px}.gp-me>span{font-weight:700;font-size:15px}
+.gp-too{font-size:15px;font-weight:700}.gp .gp-ro{margin-bottom:14px}
