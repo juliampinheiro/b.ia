@@ -23,7 +23,7 @@ Guia bilíngue (PT/EN) de fã para a Copa do Mundo Feminina 2027 no Brasil: os 6
 | `src/scripts/perfil.js`, `src/data/i18n-perfil.js` | Área "Meu perfil" (apelido, seleção, time do peito, avatar) e seus textos |
 | `src/scripts/avatar.js` | Desenho do avatar em SVG |
 | `src/data/kits.js` | Cores das camisas 1 e 2 de cada seleção e sugestões de times |
-| `supabase/` | Banco: rode `schema.sql`, `grupos.sql` e `perfil.sql`, nesta ordem, no SQL Editor |
+| `supabase/` | Banco: rode `schema.sql`, `grupos.sql` e `perfil.sql`, nesta ordem, no SQL Editor; `estatisticas.sql` é opcional e cria os totais por seleção e time |
 | `public/` | Arquivos servidos como estão (ícone da aba) |
 
 Site de fã, sem ligação com a FIFA.
