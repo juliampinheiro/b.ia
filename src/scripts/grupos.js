@@ -79,7 +79,7 @@ function near(ps){const out=[],seen=new Set();
 
 // ----- telas -----
 const av=p=>p.pic?`<img class="gp-av" src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer">`:`<span class="gp-av" style="background:${p.col}" aria-hidden="true">${p.ini}</span>`;
-const avs=ps=>`<span class="gp-avs">${ps.slice(0,5).map(av).join('')}${ps.length>5?`<span class="gp-av" style="background:#5e5a53">+${ps.length-5}</span>`:''}</span>`;
+const avs=(ps,k=5)=>`<span class="gp-avs">${ps.slice(0,k).map(av).join('')}${ps.length>k?`<span class="gp-av" style="background:#5e5a53">+${ps.length-k}</span>`:''}</span>`;
 const btn=(a,v,label,c='pill',more='')=>`<button type="button" class="${c}" data-gp="${a}" data-gv="${esc(v)}" ${more}>${label}</button>`;
 function card(m,ps){const o=goers(m,ps),s=savers(m,ps),me=x.going.has(m.n),sv=x.fav.has(m.n);
   return `<article class="gp-c" id="gpj${m.n}"><div><div class="gp-wh">${x.t('match')} ${m.n}, ${wd(m.date)} ${dd(m.date)} ${g('at')} ${m.time}</div><div class="gp-vs">${vs(m)}</div><div class="gp-wh">${CITY[m.city][0]}, ${CITY[m.city][1]}</div></div>
@@ -123,10 +123,12 @@ function vInvite(){const i=S.inv;
 function vGroup(q){const all=people(q),ps=S.sel.length?all.filter(p=>S.sel.includes(p.id)):all,n=S.sel.length,tg=M.filter(m=>goers(m,ps).length>=(n>1?n:2)),nx=n==1?null:tg.find(m=>m.date>=today());
   const say=!n?(all.length<2?g('sayA'):tg.length?g('say0')(g('games')(tg.length)):g('say00')):n==1?g('say1')(ps[0].me?g('youL'):ps[0].nm):tg.length?g('say2')(nm(ps),g('games')(tg.length)):g('sayN')(nm(ps));
   return `<div class="gp-head"><div class="wrap">
-   ${S.gs.length>1?`<div class="gp-sw" role="group" aria-label="${g('pick')}">${S.gs.map(z=>btn('open',z.id,esc(z.name),'gp-sb',`aria-pressed="${z.id==q.id}"`)).join('')}</div>`:''}
-   <div class="gp-hd"><div><h2>${esc(q.name)}</h2><p>${g('ppl')(all.length)}</p></div><div class="gp-act">${btn('panel','inv',g('invite'),'btn y',`aria-expanded="${S.panel=='inv'}"`)}${btn('panel','man',g('manage'),'btn w',`aria-expanded="${S.panel=='man'}"`)}${btn('panel','new',g('newG'),'btn w',`aria-expanded="${S.panel=='new'}"`)}</div></div>
-   ${vPanel(q)}
-   ${all.length>1?`<div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p></div></div>
+   <h3 class="gp-lh" id="gpPick">${g('pick')}${S.gs.length>1?`<small>${g('swap')}</small>`:''}</h3>
+   <div class="gp-sw" role="group" aria-labelledby="gpPick">${S.gs.map(z=>{const on=z.id==q.id;return btn('open',z.id,`<span><b>${esc(z.name)}</b><small>${g('ppl')(z.members.length)}${on?` · <em>${g('opened')}</em>`:''}</small></span>`,'gp-sb',`aria-pressed="${on}"`)}).join('')}${btn('panel','new','+ '+g('newG'),'gp-sb gp-add',`aria-expanded="${S.panel=='new'}"`)}</div>
+   ${S.panel=='new'?vPanel(q):''}
+   <div class="gp-card"><div class="gp-hd"><div><h2>${esc(q.name)}</h2><p>${g('ppl')(all.length)}</p></div><div class="gp-act">${btn('panel','inv',g('invite'),'btn y',`aria-expanded="${S.panel=='inv'}"`)}${btn('panel','man',g('manage'),'pill',`aria-expanded="${S.panel=='man'}"`)}</div></div>
+   ${S.panel=='new'?'':vPanel(q)}
+   ${all.length>1?`<div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p></div></div></div>
   ${nx?`<div class="gp-next"><div class="wrap"><div><p>${g('next')}, ${wd(nx.date)} ${dd(nx.date)} ${g('at')} ${nx.time}</p><b>${vs(nx)}</b><p>${CITY[nx.city][0]}, ${CITY[nx.city][1]}</p></div>${avs(goers(nx,ps))}</div></div>`:''}
   <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['jogos','tJ'],['agenda','tA'],['cidades','tC']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
 function render(){
