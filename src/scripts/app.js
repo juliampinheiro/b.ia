@@ -5,6 +5,8 @@ import {M} from '../data/matches.js';
 import {UPDATED,RESULTS,FAIRPLAY,RANKING} from '../data/results.js';
 import {ID,ICO,JERSEY,HI,YRS} from '../data/history.js';
 import {initGrupos} from './grupos.js';
+import {initPerfil,teamName} from './perfil.js';
+import {parseAv,avatarURL} from './avatar.js';
 
 function renderHist(){$('#tline').innerHTML=HI.map((h,i)=>{const o=L=='pt'?0:2;return `<li class="${h[1]?'dark':''}"><div class="ill"><svg viewBox="0 0 64 64" aria-hidden="true">${ICO[i]}</svg></div><div class="cd"><b>${h[0]}</b><h4>${h[2+o]}</h4><p>${h[3+o]}</p></div></li>`}).join('')}
 function renderIdols(){
@@ -18,12 +20,12 @@ const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 try{fav=new Set(JSON.parse(st.get('bia-fav')||'[]'))}catch(e){}
 // Prévia da Vercel e computador local: o Google não funciona lá, então o login é simulado e os grupos usam pessoas de exemplo.
 const DEMO=/\.vercel\.app$|^localhost$|^127\./.test(location.hostname);
-let grp=null;
+let grp=null,per=null;
 // "Vou ao estádio": jogos em que a pessoa vai de verdade (a estrela só salva).
 const going=new Set(),pendGo=new Set();let goT=0;
 try{JSON.parse(st.get('bia-going')||'[]').forEach(n=>going.add(n))}catch(e){}
 const needLogin=()=>(!!sb||DEMO)&&!user;
-function demoLogin(){user={id:'demo',email:L=='pt'?'conta de exemplo':'sample account',user_metadata:{full_name:L=='pt'?'Conta Exemplo':'Sample Account'}};
+function demoLogin(){user={id:'demo',email:L=='pt'?'conta de exemplo':'sample account',user_metadata:{full_name:L=='pt'?'Conta Exemplo':'Sample Account'}};pfSt='ok';try{pf=JSON.parse(localStorage.getItem('bia-demo-prof'))}catch(e){pf=null}
   try{localStorage.setItem('bia-demo-user','1');if(!localStorage.getItem('bia-demo')){localStorage.setItem('bia-demo','1');[1,18,34,64].forEach(n=>{going.add(n);fav.add(n)});[30,37].forEach(n=>fav.add(n));localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-going',JSON.stringify([...going]))}}catch(e){}}
 function saveGoing(){st.set('bia-going',JSON.stringify([...going]));if(!sb||!user)return;clearTimeout(goT);goT=setTimeout(pushGoing,700)}
 let gotGoing=false; // só grava depois de ler o que já está na conta, para não apagar nada
@@ -39,7 +41,7 @@ function wantFav(ns,back,go){if(needLogin()){try{localStorage.setItem('bia-pend'
 function applyPend(){let ns=[],back='';try{const n=+localStorage.getItem('bia-pend-go');localStorage.removeItem('bia-pend-go');if(n){going.add(n);pendGo.add(n)}}catch(e){}
   try{ns=JSON.parse(localStorage.getItem('bia-pend')||'[]');back=localStorage.getItem('bia-back')||'';localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}
   if(!ns.length)return;ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));st.set('bia-going',JSON.stringify([...going]));render();if(back)setTimeout(()=>goTo(back),400)}
-const dropPend=()=>{grp?.drop();try{localStorage.removeItem('bia-pend-go');localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}};
+const dropPend=()=>{grp?.drop();try{localStorage.removeItem('bia-newprof');localStorage.removeItem('bia-pend-go');localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}};
 L=st.get('bia-lang')||(navigator.language||'pt').slice(0,2)==='en'&&'en'||'pt';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const t=k=>T[L][k];
@@ -185,14 +187,14 @@ function render(){
   $$('#jogos .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==view));
   $$('.city').forEach(g=>g.classList.toggle('on',g.dataset.city==F.city.value));
   $('#onlyFav').setAttribute('aria-pressed',onlyFav);
-  renderMine();renderRes();grp?.render();
+  renderMine();renderRes();grp?.render();per?.render();
 }
 function setView(v){view=v;render();spy()}
-// "Minha Copa" tem dois níveis: Meus jogos e Meus grupos. Só um aparece por vez.
-let mine='meus';
-function showMine(k){mine=k=='grupos'?'grupos':'meus';$('#meus').hidden=mine!='meus';$('#grupos').hidden=mine!='grupos';
+// "Minha Copa" tem dois níveis: Meus jogos, Meus grupos e Meu perfil. Só um aparece por vez.
+const MY=['meus','grupos','perfil'];let mine='meus';
+function showMine(k){mine=MY.includes(k)?k:'meus';MY.forEach(i=>{$('#'+i).hidden=mine!=i});
   $$('#mysub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.my==mine));$$('#navm a').forEach(a=>a.classList.toggle('sel',a.hash=='#'+mine))}
-function goTo(id){if(id=='meus'||id=='grupos'){showMine(id);id='minha'}const e=document.getElementById(id);
+function goTo(id){if(MY.includes(id)){showMine(id);id='minha'}const e=document.getElementById(id);
   if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function navMenu(on){$('#navm').hidden=!on;$('#navMy').setAttribute('aria-expanded',on)}
 let spyT=0;
@@ -325,7 +327,7 @@ $('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='B
 document.addEventListener('click',e=>{
   if(e.target.closest('#navMy')){navMenu($('#navm').hidden);return}
   navMenu(false);
-  const my=e.target.closest('[data-my],a[href="#meus"],a[href="#grupos"]');if(my){e.preventDefault();const k=my.dataset.my||my.hash.slice(1);if(my.dataset.my)showMine(k);else goTo(k);return}
+  const my=e.target.closest('[data-my],a[href="#meus"],a[href="#grupos"],a[href="#perfil"]');if(my){e.preventDefault();const k=my.dataset.my||my.hash.slice(1);if(my.dataset.my)showMine(k);else goTo(k);return}
   const gi=e.target.closest('[data-going]');if(gi){toggleGoing(+gi.dataset.going,gi.closest('section')?.id);return}
   const s=e.target.closest('[data-fav]');if(s){toggleFav(+s.dataset.fav,s.closest('section')?.id);return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
@@ -363,18 +365,26 @@ setInterval(()=>{if(tipPause)return;tipI++;$('#biaTip').textContent=t('tips')[ti
 // ===== Login com Google e sincronização (Supabase) =====
 const SB_URL='https://znsahvufdmqucnnmyrlc.supabase.co',SB_KEY='sb_publishable_xAHxNBk_ORScfiUQWRtQlA_b58iLfH6';
 let sb=null,user=null,syncT=0,pulling=false,prof=null;
+// Perfil da pessoa (apelido, seleção, time e avatar). pfSt: '' carregando, 'ok' ou 'err'.
+let pf=null,pfSt='';
+const pfRow=d=>({nick:d.nick||null,team:d.team||null,club:d.club||null,avatar:d.avatar||null});
+async function savePerfil(row){
+  if(DEMO){try{localStorage.setItem('bia-demo-prof',JSON.stringify(row))}catch(e){}}
+  else{const u=user;try{const{error}=await sb.from('profiles').upsert({user_id:u.id,...row});if(error)throw error}catch(e){console.warn('b.IA perfil',e.message);return false}if(!user||user.id!=u.id)return false}
+  pf=row;acctUI();return true}
+function afterLogin(){grp.onLogin();let n;try{n=localStorage.getItem('bia-newprof');localStorage.removeItem('bia-newprof')}catch(e){}if(n)setTimeout(()=>goTo('perfil'),60)}
 const fromOAuth=/[?&#](code|access_token)=/.test(location.href);
 try{if(!DEMO&&/^https?:/.test(location.protocol))sb=createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
 async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
 let profErr=false;
 const getProf=async()=>{const{data,error}=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle();profErr=!!error;if(error)console.warn('b.IA pull',error.message);return data};
-async function pull(){if(!user)return;pulling=true;let data=null;try{data=await getProf();gotGoing=!profErr;
+async function pull(){if(!user)return;pulling=true;let data=null;try{data=await getProf();gotGoing=!profErr;pfSt=profErr?'err':'ok';if(!profErr)pf=pfRow(data||{});
   if(data){(data.fav_matches||[]).forEach(n=>fav.add(n));if(data.lang)L=data.lang;
     if(Array.isArray(data.going_matches)){going.clear();data.going_matches.forEach(n=>going.add(n));pendGo.forEach(n=>going.add(n))}}
   st.set('bia-going',JSON.stringify([...going]));
   try{localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-lang',L)}catch(e){}
-  applyLang();}catch(e){}pulling=false;await push();if(pendGo.size&&gotGoing){pendGo.clear();await pushGoing()}
+  }catch(e){if(!pfSt)pfSt='err'}applyLang();pulling=false;await push();if(pendGo.size&&gotGoing){pendGo.clear();await pushGoing()}
   try{prof=data||await getProf()}catch(e){prof=null}
   // pergunta o contato uma vez, só se o banco já tiver os campos novos
   if(prof&&'contact_asked' in prof&&!prof.contact_asked)setTimeout(()=>openContact(),fromOAuth?1200:400)}
@@ -397,33 +407,37 @@ $('#ctSkip').onclick=()=>{if(prof&&prof.contact_asked){$('#lgw').hidden=true;ret
 $('#ctDel').onclick=()=>saveContact({phone:null,instagram:null,group_optin:false,optin_at:null},t('ctDeleted'));
 $('#lgEdit').onclick=()=>openContact();
 const esc=x=>String(x||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const firstName=()=>{const m=(user||{}).user_metadata||{};return (m.full_name||m.name||(user||{}).email||'').split(/[ @]/)[0]};
 function acctUI(){renderShared();$('#lgOut2').hidden=!user;const b=$('#acct');b.hidden=false;b.classList.toggle('on',!!user);
-  if(user){const m=user.user_metadata||{},nm=(m.full_name||m.name||user.email||'').split(/[ @]/)[0],pic=m.avatar_url||m.picture;
+  if(user){const m=user.user_metadata||{},av=parseAv(pf&&pf.avatar),nm=(pf&&pf.nick)||firstName(),pic=av?avatarURL(av,pf.team):m.avatar_url||m.picture;
     b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:`<b class="ini">${esc(nm.charAt(0).toUpperCase())}</b>`)+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
   else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
 function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle('err',!!err)}
-function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);
+function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);$('#lgProf').textContent=per?per.editLabel():'';
   if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(DEMO)lgMsg(t('lgDemo'));else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
-const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
+$('#lgProf').onclick=()=>{$('#lgw').hidden=true;goTo('perfil')};
+const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;pf=null;pfSt='';per?.onLogout();fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-demo-prof');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
 $('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0,behavior:'smooth'})};
 $('#lgOut3').onclick=async()=>{await signOut();openLogin()};
 $('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
 $('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw'){$('#lgw').hidden=true;dropPend()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#navm').hidden){navMenu(false);$('#navMy').focus()}
   if(e.key=='Escape'&&!$('#lgw').hidden){$('#lgw').hidden=true;dropPend()}});
-$('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acctUI();applyPend();render();grp.onLogin();return}
+$('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acctUI();applyPend();render();afterLogin();return}
   if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 grp=initGrupos({L:()=>L,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
-  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos')});
-showMine(location.hash=='#grupos'?'grupos':'meus');
+  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos'),prof:()=>pf,first:firstName,edit:()=>goTo('perfil')});
+per=initPerfil({L:()=>L,DEMO,esc,user:()=>user,prof:()=>pf,state:()=>pfSt,first:firstName,save:savePerfil,render,retry:()=>{pfSt='';render();pull()},
+  login:()=>{try{localStorage.setItem('bia-newprof','1')}catch(e){}$('#lgGoogle').click()}});
+showMine(location.hash.slice(1));
 let ready=false; // evita carregar duas vezes quando a sessão chega pelos dois caminhos
-if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user&&!ready){ready=true;applyPend();pull();grp.onLogin()}}).catch(()=>acctUI());
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was&&!ready){ready=true;applyPend();pull();grp.onLogin();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user){prof=null;ready=false}})}
-else{if(DEMO&&st.get('bia-demo-user'))demoLogin();acctUI();if(user)grp.onLogin()}
+if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user&&!ready){ready=true;applyPend();pull();afterLogin()}}).catch(()=>acctUI());
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was&&!ready){ready=true;applyPend();pull();afterLogin();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user){prof=null;pf=null;pfSt='';per.onLogout();ready=false}})}
+else{if(DEMO&&st.get('bia-demo-user'))demoLogin();acctUI();if(user)afterLogin()}
 
 applyLang();
 if(shared.length)setTimeout(()=>$("#shared").scrollIntoView({behavior:"smooth"}),300);

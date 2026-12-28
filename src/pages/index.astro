@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
     <a href="#jogos" data-t="navGames"></a>
     <a href="#classificacao" data-t="navRes"></a>
     <div class="navd"><button type="button" id="navMy" aria-expanded="false" aria-controls="navm"><span data-t="navMy"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
-      <div class="navm" id="navm" hidden><a href="#meus" data-t="navMine"></a><a href="#grupos" data-t="navGrp"></a></div></div>
+      <div class="navm" id="navm" hidden><a href="#meus" data-t="navMine"></a><a href="#grupos" data-t="navGrp"></a><a href="#perfil" data-t="navPf"></a></div></div>
     <a href="#historia" data-t="navIdols"></a>
     <a class="ig igh" href="https://www.instagram.com/suacopanobrasil" target="_blank" rel="noopener" aria-label="Instagram @suacopanobrasil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a>
     <button class="acct" id="acct" hidden></button>
@@ -131,7 +131,7 @@ import Base from '../layouts/Base.astro';
 </div></section>
 
 <div id="minha">
-<div class="myhd"><div class="wrap"><h2 data-t="navMy"></h2><div class="mysub" id="mysub" role="tablist"><button role="tab" data-my="meus" aria-controls="meus" aria-selected="true" data-t="navMine"></button><button role="tab" data-my="grupos" aria-controls="grupos" aria-selected="false" data-t="navGrp"></button></div></div></div>
+<div class="myhd"><div class="wrap"><h2 data-t="navMy"></h2><div class="mysub" id="mysub" role="tablist"><button role="tab" data-my="meus" aria-controls="meus" aria-selected="true" data-t="navMine"></button><button role="tab" data-my="grupos" aria-controls="grupos" aria-selected="false" data-t="navGrp"></button><button role="tab" data-my="perfil" aria-controls="perfil" aria-selected="false" data-t="navPf"></button></div></div></div>
 <section class="mine" id="meus"><div class="wrap">
   <div class="sec-h">
     <div><h2 data-t="myT"></h2><p data-t="myS"></p></div>
@@ -148,6 +148,7 @@ import Base from '../layouts/Base.astro';
 
 
 <section class="gp" id="grupos" hidden></section>
+<section class="gp" id="perfil" hidden></section>
 </div>
 
 <section class="idols" id="historia"><div class="wrap">
@@ -177,7 +178,7 @@ import Base from '../layouts/Base.astro';
     <button type="button" class="lgx" id="lgx" aria-label="Fechar">×</button>
     <h3 id="lgT" data-t="lgT"></h3>
     <div id="lgS1"><p data-t="lgP"></p><ul id="lgL"></ul><p style="margin-top:14px"><button type="button" class="gbtn" id="lgGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span data-t="lgG"></span></button></p><p class="lgs" data-t="lgSafe" style="margin-top:10px"></p></div>
-    <div id="lgS3" hidden><p id="lgWho"></p><p class="lgbtns"><button type="button" class="pill" id="lgEdit" data-t="ctEdit"></button></p><p><button type="button" class="flk" id="lgOut3" style="color:var(--mute)" data-t="lgSwitch"></button></p></div>
+    <div id="lgS3" hidden><p id="lgWho"></p><p class="lgbtns"><button type="button" class="pill" id="lgEdit" data-t="ctEdit"></button><button type="button" class="btn y" id="lgProf"></button></p><p><button type="button" class="flk" id="lgOut3" style="color:var(--mute)" data-t="lgSwitch"></button></p></div>
     <form id="lgS4" hidden novalidate>
       <p data-t="ctP"></p>
       <label class="ctf"><span data-t="ctPhone"></span><input id="ctPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(11) 91234-5678"></label>

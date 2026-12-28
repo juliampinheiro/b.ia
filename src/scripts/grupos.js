@@ -3,6 +3,8 @@
 import {GT} from '../data/i18n-grupos.js';
 import {CITY} from '../data/teams.js';
 import {M as MM} from '../data/matches.js';
+import {parseAv,avatarURL} from './avatar.js';
+import {teamName} from './perfil.js';
 
 export function initGrupos(x){
 const box=document.getElementById('grupos'),M=[...MM].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
@@ -14,13 +16,14 @@ let seq=0,last=0;
 // ----- dados -----
 const demo=(()=>{
   const P={a:['Ana Exemplo',[1,34],[1,8,18,64]],c:['Carol Exemplo',[37],[5,12,34]],d:['Duda Exemplo',[1],[18,24,32]],l:['Lívia Exemplo',[64],[3,22,33,34]]};
+  const PF={a:{team:'BRA',club:'Corinthians',avatar:'4.7.0.4.0'},c:{nick:'Cacau',team:'BRA',club:'Ferroviária',avatar:'6.9.0.4.1'},d:{team:'ARG',avatar:'2.4.5.1.0'},l:{nick:'Lili',team:'JPN',club:'Bahia',avatar:'1.11.4.8.1'}};
   const mk=(id,owner)=>({id,name:P[id][0],fav:P[id][1],going:P[id][2],owner}),me=owner=>({id:'me',me:true,name:'',fav:[],going:[],owner});
   let gs=null;try{gs=JSON.parse(ls.get('bia-demo-gs'))}catch(e){}
   if(!Array.isArray(gs))gs=[{id:'g1',name:'Arquibancada das amigas',code:'exemplo',owner:true,members:[me(true),mk('a'),mk('c'),mk('d'),mk('l')]}];
   const save=()=>ls.set('bia-demo-gs',JSON.stringify(gs)),code=()=>Math.random().toString(36).slice(2,12)+'demo',find=c=>gs.find(q=>q.code==c);
   const fail=m=>{throw new Error(m)};
   return {
-    my_groups:()=>JSON.parse(JSON.stringify(gs)),
+    my_groups:()=>gs.map(q=>({...q,members:q.members.map(m=>({...m,...PF[m.id]}))})),
     group_invite:({invite})=>invite=='exemplo'?{name:'Arquibancada das amigas',by:'Ana'}:find(invite)?{name:find(invite).name,by:''}:null,
     group_create:({group_name})=>{const q={id:'g'+Date.now(),name:group_name,code:code(),owner:true,members:[me(true)]};gs.push(q);save();return q.id},
     group_join:({invite})=>{let q=find(invite);if(!q&&invite=='exemplo'){q={id:'g1',name:'Arquibancada das amigas',code:'exemplo',owner:false,members:[me(false),mk('a',true),mk('c'),mk('d'),mk('l')]};gs.push(q);save()}return q?q.id:fail('bad_invite')},
@@ -56,10 +59,12 @@ const group=()=>S.gs&&S.gs.find(q=>q.id==S.cur);
 const COL=['#20252b','#a83e1c','#4d6150','#76508c','#1f5f86','#8a5a00','#8c2f55','#2f6b66'];
 // Pessoas prontas para a tela: os jogos de quem está usando vêm sempre do que está marcado agora no site.
 function people(q){
-  const first=q.members.map(m=>(m.name||'').trim().split(/\s+/)[0]);
+  const pf=q.members.map(m=>(m.me?x.prof():m)||{}),first=q.members.map((m,i)=>(pf[i].nick||(m.name||'').trim().split(/\s+/)[0]).toLowerCase());
   return q.members.map((m,i)=>{const w=(m.name||'').trim().split(/\s+/).filter(Boolean),dup=first.filter(f=>f==first[i]).length>1&&w.length>1;
-    const nm=m.me?g('you'):w.length?w[0]+(dup?' '+w[w.length-1][0]+'.':''):g('noname');
-    return {id:m.id,me:!!m.me,owner:m.owner,raw:nm,nm:esc(nm),rini:((w.length>1&&!x.DEMO?w[0][0]+w[w.length-1][0]:(w[0]||nm).slice(0,2)).toUpperCase()),ini:esc((w.length>1&&!x.DEMO?w[0][0]+w[w.length-1][0]:(w[0]||nm).slice(0,2)).toUpperCase()),
+    const p=pf[i],nick=(p.nick||'').trim(),a=parseAv(p.avatar),two=nick?nick.slice(0,2):w.length>1&&!x.DEMO?w[0][0]+w[w.length-1][0]:'';
+    const nm=m.me?g('you'):nick||w.length?(nick||w[0])+(dup?' '+w[w.length-1][0]+'.':''):g('noname');
+    return {id:m.id,me:!!m.me,owner:m.owner,raw:nm,nm:esc(nm),rini:(two||(w[0]||nm).slice(0,2)).toUpperCase(),ini:esc((two||(w[0]||nm).slice(0,2)).toUpperCase()),
+      real:esc(m.me?'':w.join(' ')),team:teamName(p.team,x.L()),club:esc(p.club),face:a?avatarURL(a,p.team):'',
       col:COL[i%COL.length],pic:/^https:\/\//.test(m.pic||'')?m.pic:'',go:new Set(m.me?x.going:m.going),fav:new Set(m.me?x.fav:m.fav)}})}
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+g('and')+a[a.length-1];
 const nm=ps=>and(ps.map(p=>p.nm)),low=ps=>and(ps.map(p=>p.me?g('youL'):p.nm));
@@ -78,9 +83,12 @@ function near(ps){const out=[],seen=new Set();
   return out.sort((a,b)=>b.o.length-a.o.length).filter(r=>{const id=r.o.map(q=>[q.id,r.p.id].sort().join()+r.m.city);if(id.every(i=>seen.has(i)))return false;id.forEach(i=>seen.add(i));return true})}
 
 // ----- telas -----
-const av=p=>p.pic?`<img class="gp-av" src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer">`:`<span class="gp-av" style="background:${p.col}" aria-hidden="true">${p.ini}</span>`;
+const av=p=>p.face?`<img class="gp-av gp-fc" src="${esc(p.face)}" alt="">`:p.pic?`<img class="gp-av" src="${esc(p.pic)}" alt="" referrerpolicy="no-referrer">`:`<span class="gp-av" style="background:${p.col}" aria-hidden="true">${p.ini}</span>`;
 const avs=(ps,k=5)=>`<span class="gp-avs">${ps.slice(0,k).map(av).join('')}${ps.length>k?`<span class="gp-av" style="background:#5e5a53">+${ps.length-k}</span>`:''}</span>`;
 const btn=(a,v,label,c='pill',more='')=>`<button type="button" class="${c}" data-gp="${a}" data-gv="${esc(v)}" ${more}>${label}</button>`;
+// Cartão de uma pessoa: apelido, nome do Google, seleção e time do peito.
+const about=(p,...more)=>[...more,p.team,p.club].filter(Boolean).join(' · ');
+const vWho=p=>`<div class="gp-pf">${av(p)}<div><b>${p.me?esc((x.prof()||{}).nick||x.first()):p.nm}</b>${p.real&&p.real!=p.nm?`<small>${p.real}</small>`:''}${p.team?`<p>${g('pfT')} <strong>${p.team}</strong></p>`:''}${p.club?`<p>${g('pfC')} <strong>${p.club}</strong></p>`:''}${p.me?btn('perfil','',g('pfE')):''}</div></div>`;
 // Só dá para marcar por você. Vendo os planos de outra pessoa, os botões somem para não parecer que são dela.
 const mineOn=()=>!S.sel.length||S.sel.includes((group().members.find(m=>m.me)||{}).id);
 function card(m,ps){const o=goers(m,ps),s=savers(m,ps),me=x.going.has(m.n),sv=x.fav.has(m.n);
@@ -125,6 +133,7 @@ function dropImg(){if(S.img&&S.img.url)URL.revokeObjectURL(S.img.url);S.img=null
 async function makeImg(){
   const q=group(),all=people(q),ps=S.sel.length?all.filter(p=>S.sel.includes(p.id)):all,me=S.img={wait:true};render();
   try{await Promise.all(['400 60px Anton','500 24px Archivo','700 24px Archivo','800 24px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
+  await Promise.all(ps.filter(p=>p.face).map(async p=>{const i=new Image();i.src=p.face;try{await i.decode();p.im=i}catch(e){}}));
   const blob=await new Promise(ok=>drawImg(q.name,ps,agenda(ps)).toBlob(ok,'image/png'));
   if(S.img!==me)return;if(!blob){S.img=null;render();return}
   const file=new File([blob],'agenda-copa-2027.png',{type:'image/png'});
@@ -144,8 +153,8 @@ function drawImg(name,ps,rows){
   let z=76;c.font=`400 ${z}px Anton`;const N=name.toLocaleUpperCase();while(z>38&&c.measureText(N).width>W-2*P)c.font=`400 ${--z}px Anton`;
   text(N,P,124,c.font,'#20252b','left',W-2*P);text(g('imgS'),P,172,'500 29px Archivo','#5e5a53');
   // na imagem vai o nome da pessoa: "Você" confundiria quem recebe
-  const mine=()=>{const m=(x.user()||{}).user_metadata||{};return (m.full_name||m.name||'').trim().split(/\s+/)[0]||g('noname')};
-  ps.forEach((p,i)=>{const X=P+D+CW*i+CW/2,nome=p.me?mine():p.raw,ini=p.me&&x.DEMO?nome.slice(0,2).toUpperCase():p.rini;c.beginPath();c.arc(X,244,28,0,7);c.fillStyle=p.col;c.fill();text(ini,X,253,'800 23px Archivo','#fff','center');text(nome,X,304,'700 23px Archivo','#20252b','center',CW-8)});
+  const mine=()=>{const m=(x.user()||{}).user_metadata||{};return (x.prof()||{}).nick||(m.full_name||m.name||'').trim().split(/\s+/)[0]||g('noname')};
+  ps.forEach((p,i)=>{const X=P+D+CW*i+CW/2,nome=p.me?mine():p.raw,ini=p.me&&x.DEMO?nome.slice(0,2).toUpperCase():p.rini;c.beginPath();c.arc(X,240,34,0,7);c.fillStyle=p.col;c.fill();if(p.im){c.save();c.clip();c.drawImage(p.im,X-34,206,68,68);c.restore()}else text(ini,X,249,'800 25px Archivo','#fff','center');text(nome,X,304,'700 23px Archivo','#20252b','center',CW-8)});
   let Y=T;
   rows.forEach(({d,games})=>{text(dd(d),P,Y+40,'800 29px Archivo','#20252b');const dw=c.measureText(dd(d)).width;text(wdl(d),P+dw+12,Y+40,'500 25px Archivo','#5e5a53');Y+=DH;
     games.forEach(({m,cells})=>{rr(P-14,Y,W-2*P+28,RH-8,16);c.fillStyle='#fffdf8';c.fill();
@@ -167,7 +176,7 @@ const msgLine=()=>`<p class="gp-msg" role="status">${esc(S.msg)}</p>`;
 function vPanel(q){
   if(S.panel=='new')return `<div class="gp-box">${vForm(1)}</div>`;
   if(S.panel=='inv'){const m=g('msg')(q.name,link(q));return `<div class="gp-box"><h3>${g('invH')}</h3><p class="gp-bub" id="gpTxt">${esc(m)}</p><div class="gp-act"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">${x.waIco}${g('wa')}</a>${btn('copy','',g('copy'))}</div><p class="gp-hint">${g('invN')}</p>${msgLine()}</div>`}
-  if(S.panel=='man')return `<div class="gp-box"><h3>${g('mgH')}</h3><ul class="gp-ppl2">${people(q).map(p=>`<li>${av(p)}<span><b>${p.nm}</b>${p.owner?`<small>${g('made')}</small>`:''}</span>${q.owner&&!p.me?btn('rm',p.id,S.sure==p.id?g('rmOk'):g('rm')):''}</li>`).join('')}</ul><div class="gp-act">${q.owner?btn('link','',g('link')):''}${btn('leave','',S.sure=='leave'?g('leaveOk'):g('leave'))}</div>${msgLine()}</div>`;
+  if(S.panel=='man')return `<div class="gp-box"><h3>${g('mgH')}</h3><ul class="gp-ppl2">${people(q).map(p=>`<li>${av(p)}<span><b>${p.nm}</b>${about(p,p.real!=p.nm&&p.real,p.owner&&g('made'))?`<small>${about(p,p.real!=p.nm&&p.real,p.owner&&g('made'))}</small>`:''}</span>${q.owner&&!p.me?btn('rm',p.id,S.sure==p.id?g('rmOk'):g('rm')):''}</li>`).join('')}</ul><div class="gp-act">${q.owner?btn('link','',g('link')):''}${btn('leave','',S.sure=='leave'?g('leaveOk'):g('leave'))}</div>${msgLine()}</div>`;
   return ''}
 const vForm=canc=>`<form data-gpf="new" novalidate><label for="gpName">${g('name')}</label><input id="gpName" maxlength="40" autocomplete="off" placeholder="${g('nameEx')}" value="${esc(S.draft)}"><div class="gp-act"><button class="btn y" ${S.busy?'disabled':''}>${g('create')}</button>${canc?btn('panel','',g('cancel')):''}</div>${msgLine()}</form>`;
 function vInvite(){const i=S.inv;
@@ -182,7 +191,7 @@ function vGroup(q){const all=people(q),ps=S.sel.length?all.filter(p=>S.sel.inclu
    ${S.panel=='new'?vPanel(q):''}
    <div class="gp-card"><div class="gp-hd"><div><h2>${esc(q.name)}</h2><p>${g('ppl')(all.length)}</p></div><div class="gp-act">${btn('panel','inv',g('invite'),'btn y',`aria-expanded="${S.panel=='inv'}"`)}${btn('panel','man',g('manage'),'pill',`aria-expanded="${S.panel=='man'}"`)}</div></div>
    ${S.panel=='new'?'':vPanel(q)}
-   ${all.length>1?`<div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p></div></div></div>
+   ${all.length>1?`<div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p>${n==1?vWho(ps[0]):''}</div></div></div>
   ${nx?`<div class="gp-next"><div class="wrap"><div><p>${g('next')}, ${wd(nx.date)} ${dd(nx.date)} ${g('at')} ${nx.time}</p><b>${vs(nx)}</b><p>${CITY[nx.city][0]}, ${CITY[nx.city][1]}</p></div>${avs(goers(nx,ps))}</div></div>`:''}
   <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['jogos','tJ'],['agenda','tA'],['cidades','tC']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
 function render(){
@@ -205,6 +214,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
   if(a=='imgx'){dropImg();render();return}
   if(a=='imgshare'){navigator.share({files:[S.img.file],text:imgText()}).catch(e=>{if(e.name!='AbortError'){S.msg=g('imgE');render()}});return}
   if(a=='imgcopy'){const say=k=>{S.msg=g(k);render()};navigator.clipboard.write([new ClipboardItem({'image/png':S.img.blob})]).then(()=>say('imgOk'),()=>say('imgE'));return}
+  if(a=='perfil'){x.edit();return}
   if(a=='going'){x.toggleGoing(+v);return}
   if(a=='fav'){x.toggleFav(+v);return}
   if(a=='who'){if(!v)S.sel=[];else S.sel=S.sel.includes(v)?S.sel.filter(i=>i!=v):[...S.sel,v];if(S.sel.length==q.members.length&&S.sel.length<2)S.sel=[]}

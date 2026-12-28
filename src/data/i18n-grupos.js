@@ -1,6 +1,7 @@
 // Textos da área "Meus grupos" (combinar jogos com amigas), em português e inglês.
 export const GT={
 pt:{
+ pfT:"Torce para",pfC:"Time do peito:",pfE:"Editar meu perfil",
  h:"Vá aos jogos com as suas amigas",s:"Crie um grupo, mande o link e descubra em quais jogos, dias e cidades vocês vão estar juntas.",
  demo:"Prévia: o login é simulado e as pessoas são de exemplo.",outH:"Entre para criar um grupo",outP:"O grupo fica na sua conta, junto com os jogos que você salvou e os que você vai ao estádio.",outB:"Entrar com Google",
  demoI:"Ver como a amiga recebe o convite",
@@ -22,12 +23,13 @@ pt:{
  imgA:n=>`Agenda do grupo ${n} em imagem`,imgS:"Nossa agenda na Copa do Mundo Feminina 2027",imgF:"Monte a sua:",imgT:(n,u)=>`Agenda do grupo “${n}” na Copa do Mundo Feminina 2027. Monte a sua: ${u}`,
  invH:"Convide para o grupo",msg:(g,u)=>`Criei o grupo “${g}” para a gente combinar os jogos da Copa do Mundo Feminina 2027. Entra aqui: ${u}`,wa:"Mandar no WhatsApp",copy:"Copiar convite",copied:"Convite copiado!",copyNo:"Selecione o texto acima para copiar.",invN:"Quem tiver este link pode entrar. Mande só para quem você conhece.",
  mgH:"Pessoas do grupo",rm:"Remover",rmOk:"Confirmar",leave:"Sair do grupo",leaveOk:"Confirmar saída",link:"Trocar o link do convite",linked:"Pronto. O link antigo não funciona mais.",made:"criou o grupo",
- jT:(b,g)=>b?`${b} chamou você para ${g}`:`Você foi convidada para ${g}`,jP:"Entre para ver em quais jogos vocês vão estar juntas.",jSee:"O grupo vai ver",jSeeL:["Seu nome e sua foto do Google","Os jogos que você salvou","Os jogos em que você vai ao estádio, com dia e cidade"],
+ jT:(b,g)=>b?`${b} chamou você para ${g}`:`Você foi convidada para ${g}`,jP:"Entre para ver em quais jogos vocês vão estar juntas.",jSee:"O grupo vai ver",jSeeL:["Seu nome do Google e a sua foto (ou o seu avatar)","Apelido, seleção e time do peito, se você criar um perfil","Os jogos que você salvou","Os jogos em que você vai ao estádio, com dia e cidade"],
  jNot:"O grupo não vai ver",jNotL:["E-mail, WhatsApp e Instagram","Seus outros grupos"],jIn:"Entrar com Google e participar",jInU:"Participar do grupo",jNo:"Agora não",jQ:"Você pode sair do grupo quando quiser.",
  needGo:"Entre com sua conta Google para marcar os jogos em que você vai.",
  err:{bad_invite:"Este convite não funciona mais. Peça um novo link para quem criou o grupo.",group_full:"Este grupo já tem 30 pessoas, que é o limite.",too_many_groups:"Você já participa de 10 grupos, que é o limite.",not_allowed:"Só quem criou o grupo pode fazer isso.",x:"Não consegui falar com o servidor. Tente de novo em instantes."},load:"Carregando seus grupos…",retry:"Tentar de novo"
 },
 en:{
+ pfT:"Cheers for",pfC:"Club:",pfE:"Edit my profile",
  h:"Go to the matches with your friends",s:"Create a group, send the link and find out which matches, days and cities you will share.",
  demo:"Preview: sign-in is simulated and the people are samples.",outH:"Sign in to create a group",outP:"The group lives in your account, along with the matches you saved and the ones you are going to.",outB:"Sign in with Google",
  demoI:"See what an invited friend sees",
@@ -49,7 +51,7 @@ en:{
  imgA:n=>`Schedule of the group ${n} as an image`,imgS:"Our schedule at the 2027 Women's World Cup",imgF:"Build yours:",imgT:(n,u)=>`Schedule of the group “${n}” at the 2027 Women's World Cup. Build yours: ${u}`,
  invH:"Invite to the group",msg:(g,u)=>`I created the group “${g}” so we can plan our 2027 Women's World Cup matches. Join here: ${u}`,wa:"Send on WhatsApp",copy:"Copy invite",copied:"Invite copied!",copyNo:"Select the text above to copy it.",invN:"Anyone with this link can join. Send it only to people you know.",
  mgH:"People in the group",rm:"Remove",rmOk:"Confirm",leave:"Leave group",leaveOk:"Confirm leaving",link:"Change the invite link",linked:"Done. The old link no longer works.",made:"created the group",
- jT:(b,g)=>b?`${b} invited you to ${g}`:`You are invited to ${g}`,jP:"Join to see which matches you will share.",jSee:"The group will see",jSeeL:["Your Google name and photo","The matches you saved","The matches you are going to, with day and city"],
+ jT:(b,g)=>b?`${b} invited you to ${g}`:`You are invited to ${g}`,jP:"Join to see which matches you will share.",jSee:"The group will see",jSeeL:["Your Google name and your photo (or your avatar)","Nickname, national team and club, if you create a profile","The matches you saved","The matches you are going to, with day and city"],
  jNot:"The group won't see",jNotL:["Email, WhatsApp and Instagram","Your other groups"],jIn:"Sign in with Google and join",jInU:"Join the group",jNo:"Not now",jQ:"You can leave the group at any time.",
  needGo:"Sign in with Google to mark the matches you are going to.",
  err:{bad_invite:"This invite no longer works. Ask the group's creator for a new link.",group_full:"This group already has 30 people, which is the limit.",too_many_groups:"You are already in 10 groups, which is the limit.",not_allowed:"Only the group's creator can do this.",x:"Couldn't reach the server. Try again in a moment."},load:"Loading your groups…",retry:"Try again"
