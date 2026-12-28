@@ -196,6 +196,7 @@ function showMine(k){mine=MY.includes(k)?k:'meus';MY.forEach(i=>{$('#'+i).hidden
   $$('#mysub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.my==mine));$$('#navm a').forEach(a=>a.classList.toggle('sel',a.hash=='#'+mine))}
 function goTo(id){if(MY.includes(id)){showMine(id);id='minha'}const e=document.getElementById(id);
   if(e)e.scrollIntoView()}
+let toT=0;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>{e.classList.remove('on');e.textContent=''},8000)}
 function navMenu(on){$('#navm').hidden=!on;$('#navMy').setAttribute('aria-expanded',on)}
 let spyT=0;
 function spy(){
@@ -389,7 +390,7 @@ async function pull(){if(!user)return;pulling=true;let data=null;try{data=await 
   // pergunta o contato uma vez, só se o banco já tiver os campos novos
   if(prof&&'contact_asked' in prof&&!prof.contact_asked)setTimeout(()=>openContact(),fromOAuth?1200:400)}
 // ===== Contato para o grupo (opcional, com consentimento) =====
-function openContact(){$('#lgw').hidden=false;lgMsg('');$('#lgS1').hidden=true;$('#lgS3').hidden=true;$('#lgS4').hidden=false;$('#lgT').textContent=t('ctT');
+function openContact(){$('#lgw').hidden=false;lgMsg('');$('#lgS1').hidden=true;$('#lgS3').hidden=true;$('#lgS4').hidden=false;lgHead('');$('#lgT').textContent=t('ctT');
   const p=prof||{};$('#ctPhone').value=p.phone||'';$('#ctIg').value=p.instagram?'@'+p.instagram:'';$('#ctOk').checked=!!p.group_optin;$('#ctDel').hidden=!(p.phone||p.instagram);
   setTimeout(()=>$('#ctPhone').focus(),50)}
 const normPhone=v=>{let d=v.replace(/\D/g,'');if(!d)return '';if(d.length>=10&&d.length<=11&&!v.trim().startsWith('+'))d='55'+d;return /^[0-9]{12,15}$/.test(d)?'+'+d:null};
@@ -413,12 +414,19 @@ function acctUI(){renderShared();$('#lgOut2').hidden=!user;const b=$('#acct');b.
     b.innerHTML=(pic?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`:`<b class="ini">${esc(nm.charAt(0).toUpperCase())}</b>`)+`<span>${esc(nm)}</span>`;b.setAttribute('aria-label',nm)}
   else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
 function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle('err',!!err)}
-function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);$('#lgProf').textContent=per?per.editLabel():'';
-  if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(DEMO)lgMsg(t('lgDemo'));else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
+// Topo da janela: três avatares de exemplo para quem ainda não entrou, ou o rosto da própria pessoa.
+function lgHead(k){const hd=$('#lgHd'),im=(u,c='')=>`<img src="${esc(u)}" class="${c}" alt="" referrerpolicy="no-referrer">`;hd.hidden=!k;$('.lg').dataset.k=k||'form';$('#lgWho').hidden=!k;if(!k)return;
+  if(k=='in'){hd.innerHTML=[['6.9.0.4.0','BRA'],['3.7.1.0.0','BRA'],['1.11.4.8.0','JPN']].map(a=>im(avatarURL(parseAv(a[0]),a[1]))).join('');$('#lgT').textContent=t('lgT');$('#lgWho').textContent=t('lgP');return}
+  const m=user.user_metadata||{},av=parseAv(pf&&pf.avatar),pic=av?avatarURL(av,pf.team):m.avatar_url||m.picture,nm=(pf&&pf.nick)||firstName();
+  hd.innerHTML=pic?im(pic,'me'):`<b class="me">${esc(nm.charAt(0).toUpperCase())}</b>`;$('#lgT').textContent=nm;$('#lgWho').textContent=[teamName(pf&&pf.team,L),pf&&pf.club].filter(Boolean).join(' · ')||user.email||''}
+function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;lgHead(u?'me':'in');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);$('#lgProf').textContent=per?per.editLabel():'';$('#lgNf').textContent=fav.size||'';
+  if(!u)if(DEMO)lgMsg(t('lgDemo'));else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgProf'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
 $('#lgProf').onclick=()=>{$('#lgw').hidden=true;goTo('perfil')};
 const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;pf=null;pfSt='';per?.onLogout();fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-demo-prof');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
 $('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0})};
+$$('[data-lgo]').forEach(b=>{b.onclick=()=>{$('#lgw').hidden=true;goTo(b.dataset.lgo)}});
+$('#lgOut').onclick=async()=>{await signOut();$('#lgw').hidden=true;$('#acct').focus({preventScroll:true})};
 $('#lgOut3').onclick=async()=>{await signOut();openLogin()};
 $('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
 $('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw'){$('#lgw').hidden=true;dropPend()}});
@@ -431,7 +439,7 @@ $('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acct
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 grp=initGrupos({L:()=>L,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
   team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos'),prof:()=>pf,first:firstName,edit:()=>goTo('perfil')});
-per=initPerfil({L:()=>L,DEMO,esc,user:()=>user,prof:()=>pf,state:()=>pfSt,first:firstName,save:savePerfil,render,retry:()=>{pfSt='';render();pull()},
+per=initPerfil({L:()=>L,DEMO,esc,user:()=>user,prof:()=>pf,state:()=>pfSt,saved:m=>{goTo('jogos');toast(m)},first:firstName,save:savePerfil,render,retry:()=>{pfSt='';render();pull()},
   login:()=>{try{localStorage.setItem('bia-newprof','1')}catch(e){}$('#lgGoogle').click()}});
 showMine(location.hash.slice(1));
 let ready=false; // evita carregar duas vezes quando a sessão chega pelos dois caminhos

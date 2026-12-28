@@ -42,7 +42,7 @@ const touch=()=>{dirty=true;msg='';sure=false};
 box.addEventListener('input',e=>{const k={pfNick:'nick',pfClub:'club'}[e.target.id];if(!k)return;d[k]=e.target.value;touch();
   document.getElementById('pfNm').textContent=d.nick.trim()||x.first();document.getElementById('pfSub').innerHTML=sub();document.getElementById('pfMsg').textContent=g('dirty')});
 box.addEventListener('change',e=>{if(e.target.id=='pfTeam'){d.team=e.target.value;touch();render()}});
-async function save(row,ok){busy=true;msg='';render();const good=await x.save(row);busy=false;sure=false;if(good)dirty=false;msg=g(good?ok:'err');x.render()}
+async function save(row,ok){busy=true;msg='';render();const good=await x.save(row);busy=false;sure=false;if(good)dirty=false;msg=good&&ok=='saved'?'':g(good?ok:'err');x.render();if(good&&ok=='saved')x.saved(g('toJ'))}
 const tidy=v=>v.replace(/\s+/g,' ').trim()||null;
 box.addEventListener('submit',e=>{e.preventDefault();if(!busy)save({nick:tidy(d.nick),team:d.team||null,club:tidy(d.club),avatar:d.av.join('.')},'saved')});
 box.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;const k=b.dataset.pf,v=+b.dataset.pv;
@@ -50,5 +50,5 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)ret
   if(k=='retry'){x.retry();return}
   if(k=='reset'){if(!sure){sure=true;render();return}save({nick:null,team:null,club:null,avatar:null},'gone');return}
   if(k=='3')d.av[3]^=v;else d.av[k]=v;touch();render()});
-return {render,onLogout(){d=null;dirty=false;msg='';sure=false},editLabel:()=>g('edit')}
+return {render,onLogout(){d=null;dirty=false;msg='';sure=false},editLabel:()=>g(has(x.prof())?'edit':'make')}
 }
