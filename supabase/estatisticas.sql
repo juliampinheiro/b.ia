@@ -17,7 +17,6 @@ create or replace view stats.resumo as
          count(avatar) as com_avatar,
          count(*) filter (where cardinality(fav_matches) > 0) as salvaram_jogos,
          count(*) filter (where cardinality(going_matches) > 0) as vao_ao_estadio,
-         count(*) filter (where group_optin) as aceitaram_contato,
          count(*) filter (where lang = 'en') as usam_em_ingles
     from public.profiles;
 
@@ -145,18 +144,6 @@ create or replace view stats.grupos as
          (select count(distinct user_id) from public.fan_group_members) as pessoas_em_grupos
     from (select g.id, count(m.id) as n from public.fan_groups g
             left join public.fan_group_members m on m.group_id = g.id group by g.id) x;
-
--- Tudo junto em uma linha, para o painel
-create or replace view stats.painel as
-  select jsonb_build_object(
-    'resumo', (select to_jsonb(r) from stats.resumo r),
-    'grupos', (select to_jsonb(g) from stats.grupos g),
-    'contas_por_dia', (select coalesce(jsonb_agg(to_jsonb(c) order by c.dia), '[]') from stats.contas_por_dia c),
-    'selecoes', (select coalesce(jsonb_agg(to_jsonb(s) order by s.pessoas desc, s.selecao), '[]') from stats.selecoes s),
-    'times', (select coalesce(jsonb_agg(to_jsonb(t) order by t.pessoas desc, t.time_do_peito), '[]') from stats.times t),
-    'cidades', (select jsonb_agg(to_jsonb(c) order by c.pessoas desc, c.cidade) from stats.cidades c),
-    'jogos', (select coalesce(jsonb_agg(to_jsonb(j) order by j.vao_ao_estadio desc, j.salvaram desc, j.jogo), '[]')
-                from stats.jogos j where j.vao_ao_estadio + j.salvaram > 0)) as dados;
 
 revoke all on all tables in schema stats from public, anon, authenticated;
 
