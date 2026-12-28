@@ -598,3 +598,4 @@ nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decorat
 .toast.on{top:auto;bottom:28px}@media(max-width:720px){.toast.on{bottom:86px}}
 /* a seção chega com o título abaixo do menu fixo */
 #jogos,#classificacao,#historia{scroll-margin-top:44px}
+.pf-g h4 span{font-weight:500}

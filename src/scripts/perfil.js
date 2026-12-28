@@ -13,8 +13,9 @@ const has=p=>!!(p&&(p.nick||p.team||p.club||p.avatar));
 const draft=()=>{const p=x.prof()||{};return {nick:p.nick||'',team:team(p.team),club:p.club||'',av:parseAv(p.avatar)||[...START]}};
 const sub=()=>[teamName(d.team,x.L()),d.club.trim()].filter(Boolean).map(esc).join(' · ');
 const pick=(k,v,on,label,inner,c='')=>`<button type="button" class="pf-o ${c}" data-pf="${k}" data-pv="${v}" aria-pressed="${on}" aria-label="${label}" title="${label}">${inner}</button>`;
-const set=(l,h)=>`<div class="pf-g" role="group" aria-label="${l}"><h4>${l}</h4><div class="pf-r">${h}</div></div>`;
-function vForm(){const [s,h,c,e,k]=d.av,L=x.L(),w=(i,v)=>{const a=[...d.av];a[i]=v;return a};
+const set=(l,h,now='')=>`<div class="pf-g" role="group" aria-label="${l}"><h4>${l}${now?`: <span>${now}</span>`:''}</h4><div class="pf-r">${h}</div></div>`;
+function vForm(){const [s,h,c,e,k]=d.av,L=x.L(),w=(i,v)=>{const a=[...d.av];a[i]=v;a[3]&=15;return a} // miniaturas de cabelo sempre sem boné
+
   const codes=Object.keys(KITS).map(z=>[z,teamName(z,L)]).sort((a,b)=>a[1].localeCompare(b[1],L));
   return `<div class="pf-two"><div class="pf-pv"><img src="${esc(avatarURL(d.av,d.team))}" alt="${g('face')}" width="240" height="240"><div><p>${g('pv')}</p><b id="pfNm">${esc(d.nick.trim()||x.first())}</b><span id="pfSub">${sub()}</span></div></div>
   <form novalidate>
@@ -25,9 +26,9 @@ function vForm(){const [s,h,c,e,k]=d.av,L=x.L(),w=(i,v)=>{const a=[...d.av];a[i]
     ${d.team?set(g('shirt'),[0,1].map(i=>pick(4,i,k==i,g('s'+(i+1)),`<img src="${esc(shirtURL(d.team,i))}" alt=""><span>${g('s'+(i+1))}</span>`,'pf-sh')).join(''))+`<p class="gp-hint">${g('shirtH')}</p>`:`<p class="gp-hint">${g('shirtN')}</p>`}</div>
    <div class="gp-box"><h3>${g('face')}</h3>
     ${set(g('skin'),SKIN.map((z,i)=>pick(0,i,s==i,g('skinN')(i+1),`<i style="background:${z}"></i>`,'pf-sw')).join(''))}
-    ${set(g('hair'),Array.from({length:HAIRS},(_,i)=>pick(1,i,h==i,g('hairs')[i],`<img src="${esc(avatarURL(w(1,i),d.team))}" alt="">`,'pf-ha')).join(''))}
+    ${set(g('hair'),Array.from({length:HAIRS},(_,i)=>pick(1,i,h==i,g('hairs')[i],`<img src="${esc(avatarURL(w(1,i),d.team))}" alt="">`,'pf-ha')).join(''),g('hairs')[h])}
     ${h||e&2?set(h==13?g('colV'):g('col'),HAIRC.map((z,i)=>pick(2,i,c==i,g('cols')[i],`<i style="background:${z}"></i>`,'pf-sw')).join('')):''}
-    ${set(g('ext'),Array.from({length:EXTRAS},(_,i)=>pick(3,1<<i,!!(e&1<<i),g('exts')[i],g('exts')[i],'pf-tx')).join(''))}</div>
+    ${set(g('ext'),Array.from({length:EXTRAS},(_,i)=>pick(3,1<<i,!!(e&1<<i),g('exts')[i],g('exts')[i],'pf-tx')).join(''))}${e&16?`<p class="gp-hint">${g('hatH')}</p>`:''}</div>
    <div class="pf-sv"><div class="gp-act"><button class="btn y" ${busy?'disabled':''}>${busy?g('saving'):g('save')}</button><p class="gp-msg" id="pfMsg" role="status">${msg||(dirty?g('dirty'):'')}</p></div><p class="gp-hint">${g('see')}</p>
     ${has(x.prof())?`<button type="button" class="gp-lk" data-pf="reset">${g(sure?'resetOk':'reset')}</button>`:''}</div>
   </form></div>`}
