@@ -195,7 +195,7 @@ const MY=['meus','grupos','perfil'];let mine='meus';
 function showMine(k){mine=MY.includes(k)?k:'meus';MY.forEach(i=>{$('#'+i).hidden=mine!=i});
   $$('#mysub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.my==mine));$$('#navm a').forEach(a=>a.classList.toggle('sel',a.hash=='#'+mine))}
 function goTo(id){if(MY.includes(id)){showMine(id);id='minha'}const e=document.getElementById(id);
-  if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  if(e)e.scrollIntoView()}
 function navMenu(on){$('#navm').hidden=!on;$('#navMy').setAttribute('aria-expanded',on)}
 let spyT=0;
 function spy(){
@@ -229,7 +229,7 @@ const pr=([x,y])=>[(x+75)*10,(6-y)*10];
 $('#land').setAttribute('d','M'+P.map(p=>pr(p).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z');
 const off={REC:[8,4,'start'],FOR:[8,-6,'start'],SSA:[10,6,'start'],RIO:[10,12,'start'],SAO:[-10,14,'end'],BSB:[10,-6,'start'],BHZ:[10,0,'start'],POA:[-10,4,'end']};
 $('#cities').innerHTML=Object.entries(CITY).map(([k,c])=>{const[x,y]=pr([c[2],c[3]]),o=off[k];return `<g class="city" data-city="${k}" tabindex="0" role="button" aria-label="${c[0]}"><circle class="ring" cx="${x}" cy="${y}" r="7"/><circle class="dot" cx="${x}" cy="${y}" r="6"/><text x="${x+o[0]}" y="${y+o[1]+4}" text-anchor="${o[2]}">${c[0]}</text></g>`}).join('');
-const pickCity=k=>{F.city.value=F.city.value==k?'':k;render();$('#jogos').scrollIntoView({behavior:'smooth'})};
+const pickCity=k=>{F.city.value=F.city.value==k?'':k;render();$('#jogos').scrollIntoView()};
 
 // chat (rule-based demo)
 const log=$('#log');
@@ -323,7 +323,7 @@ spy();
 Object.values(F).forEach(e=>e.addEventListener('input',render));
 $('#clear').onclick=()=>{Object.values(F).forEach(e=>e.value='');onlyFav=false;render()};
 $('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
-$('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='BRA';setView('list');$('#jogos').scrollIntoView({behavior:'smooth'})};
+$('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='BRA';setView('list');$('#jogos').scrollIntoView()};
 document.addEventListener('click',e=>{
   if(e.target.closest('#navMy')){navMenu($('#navm').hidden);return}
   navMenu(false);
@@ -331,8 +331,8 @@ document.addEventListener('click',e=>{
   const gi=e.target.closest('[data-going]');if(gi){toggleGoing(+gi.dataset.going,gi.closest('section')?.id);return}
   const s=e.target.closest('[data-fav]');if(s){toggleFav(+s.dataset.fav,s.closest('section')?.id);return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
-  const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
-  const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
+  const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView();return}
+  const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView();return}
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){if(wantFav(M.filter(isBra).map(m=>m.n),'meus'))render();return}
@@ -357,7 +357,7 @@ $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value
 
 $('#openCard').addEventListener('click',()=>{Object.values(F).forEach(e=>e.value='');F.num.value=1;setView('list')});
 setInterval(tick,60000);
-$('#home').addEventListener('click',e=>{e.preventDefault();$('#chat').classList.remove('open');history.replaceState(null,'',location.pathname+location.search);scrollTo({top:0,behavior:'smooth'})});
+$('#home').addEventListener('click',e=>{e.preventDefault();$('#chat').classList.remove('open');history.replaceState(null,'',location.pathname+location.search);scrollTo({top:0})});
 let tipPause=false;$('#tipBtn').onclick=()=>{tipPause=!tipPause;$('#tipIco').setAttribute('d',tipPause?'M8 5l11 7-11 7z':'M9 6v12M15 6v12');$('#tipBtn').setAttribute('aria-label',tipPause?'Continuar':'Pausar')};
 setInterval(()=>{if(tipPause)return;tipI++;$('#biaTip').textContent=t('tips')[tipI%4]},8000);
 
@@ -418,7 +418,7 @@ function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').
 $('#acct').onclick=openLogin;
 $('#lgProf').onclick=()=>{$('#lgw').hidden=true;goTo('perfil')};
 const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;pf=null;pfSt='';per?.onLogout();fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-demo-prof');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
-$('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0,behavior:'smooth'})};
+$('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0})};
 $('#lgOut3').onclick=async()=>{await signOut();openLogin()};
 $('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
 $('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw'){$('#lgw').hidden=true;dropPend()}});
@@ -440,4 +440,4 @@ if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:
 else{if(DEMO&&st.get('bia-demo-user'))demoLogin();acctUI();if(user)afterLogin()}
 
 applyLang();
-if(shared.length)setTimeout(()=>$("#shared").scrollIntoView({behavior:"smooth"}),300);
+if(shared.length)setTimeout(()=>$("#shared").scrollIntoView(),300);
