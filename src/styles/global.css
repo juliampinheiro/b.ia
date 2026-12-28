@@ -630,3 +630,10 @@ nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decorat
 .m>.num{flex:0 0 64px}.m>div:nth-child(2){flex:999 1 200px;min-width:0}
 .mact{flex:1 1 226px;display:flex;align-items:center;justify-content:flex-end;gap:6px}.mact .goi{flex:1 1 174px}.mact:not(:has(.goi)){flex:0 0 44px}
 .goi[aria-pressed=true]:hover{background:var(--ink)}
+
+/* legenda discreta acima da lista de jogos (no lugar do quadro lateral) */
+.dica{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 0 -6px;color:var(--mute);font-size:14px}.dica>span{display:inline-flex;align-items:center;gap:6px}
+.dica b{color:#cf5733;font-size:16px}.dica svg{width:17px;height:17px;fill:none;stroke:#cf5733;stroke-width:2;stroke-linejoin:round}
+.dica:has(+#vList[hidden]){display:none}
+/* sem anúncios, a lista usa a largura toda */
+[data-ads=off] .grid{grid-template-columns:minmax(0,1fr)}[data-ads=off] .side{display:none}
