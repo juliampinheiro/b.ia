@@ -16,27 +16,29 @@ function renderIdols(){
 let L='pt',view='list',fav=new Set(),onlyFav=false;
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){};if(k=='bia-fav'||k=='bia-lang')queueSync()}};
 try{fav=new Set(JSON.parse(st.get('bia-fav')||'[]'))}catch(e){}
-// Prévia da Vercel e computador local: login não funciona lá, então marca sem conta e usa pessoas de exemplo nos grupos.
+// Prévia da Vercel e computador local: o Google não funciona lá, então o login é simulado e os grupos usam pessoas de exemplo.
 const DEMO=/\.vercel\.app$|^localhost$|^127\./.test(location.hostname);
 let grp=null;
 // "Vou ao estádio": jogos em que a pessoa vai de verdade (a estrela só salva).
 const going=new Set(),pendGo=new Set();let goT=0;
 try{JSON.parse(st.get('bia-going')||'[]').forEach(n=>going.add(n))}catch(e){}
-if(DEMO&&!st.get('bia-demo')){[1,18,34,64].forEach(n=>{going.add(n);fav.add(n)});[30,37].forEach(n=>fav.add(n));try{localStorage.setItem('bia-demo','1');localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-going',JSON.stringify([...going]))}catch(e){}}
+const needLogin=()=>(!!sb||DEMO)&&!user;
+function demoLogin(){user={id:'demo',email:L=='pt'?'conta de exemplo':'sample account',user_metadata:{full_name:L=='pt'?'Conta Exemplo':'Sample Account'}};
+  try{localStorage.setItem('bia-demo-user','1');if(!localStorage.getItem('bia-demo')){localStorage.setItem('bia-demo','1');[1,18,34,64].forEach(n=>{going.add(n);fav.add(n)});[30,37].forEach(n=>fav.add(n));localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-going',JSON.stringify([...going]))}}catch(e){}}
 function saveGoing(){st.set('bia-going',JSON.stringify([...going]));if(!sb||!user)return;clearTimeout(goT);goT=setTimeout(pushGoing,700)}
 let gotGoing=false; // só grava depois de ler o que já está na conta, para não apagar nada
 async function pushGoing(){if(!user||!gotGoing)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,going_matches:[...going]});if(r&&r.error)console.warn('b.IA vou',r.error.message)}catch(e){}}
 function toggleGoing(n,back){if(going.has(n)){going.delete(n);pendGo.delete(n);saveGoing();render();return}
-  if(sb&&!user&&!DEMO){try{localStorage.setItem('bia-pend-go',n)}catch(e){}wantFav([n],back);lgMsg(grp.needGo());return}
+  if(needLogin()){try{localStorage.setItem('bia-pend-go',n)}catch(e){}wantFav([n],back);lgMsg(grp.needGo()+(DEMO?' '+t('lgDemo'):''));return}
   going.add(n);if(!gotGoing)pendGo.add(n);saveGoing();if(!fav.has(n))wantFav([n],back);render()}
 function toggleFav(n,back){if(fav.has(n)){fav.delete(n);st.set('bia-fav',JSON.stringify([...fav]));if(going.delete(n)){pendGo.delete(n);saveGoing()}}else if(!wantFav([n],back))return;render()}
 // Favoritar exige conta: sem login, guarda o pedido, abre o login e aplica na volta.
-function wantFav(ns,back,go){if(sb&&!user&&!DEMO){try{localStorage.setItem('bia-pend',JSON.stringify(ns));localStorage.setItem('bia-back',back||'jogos')}catch(e){}
-    if(go)$('#lgGoogle').click();else{openLogin();lgMsg(t('lgNeed'))}return false}
+function wantFav(ns,back,go){if(needLogin()){try{localStorage.setItem('bia-pend',JSON.stringify(ns));localStorage.setItem('bia-back',back||'jogos')}catch(e){}
+    if(go)$('#lgGoogle').click();else{openLogin();lgMsg(t('lgNeed')+(DEMO?' '+t('lgDemo'):''))}return false}
   ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));return true}
 function applyPend(){let ns=[],back='';try{const n=+localStorage.getItem('bia-pend-go');localStorage.removeItem('bia-pend-go');if(n){going.add(n);pendGo.add(n)}}catch(e){}
   try{ns=JSON.parse(localStorage.getItem('bia-pend')||'[]');back=localStorage.getItem('bia-back')||'';localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}
-  if(!ns.length)return;ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));render();if(back)setTimeout(()=>{const el=document.getElementById(back);if(el)el.scrollIntoView({behavior:'smooth'})},400)}
+  if(!ns.length)return;ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));st.set('bia-going',JSON.stringify([...going]));render();if(back)setTimeout(()=>goTo(back),400)}
 const dropPend=()=>{grp?.drop();try{localStorage.removeItem('bia-pend-go');localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}};
 L=st.get('bia-lang')||(navigator.language||'pt').slice(0,2)==='en'&&'en'||'pt';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -71,7 +73,7 @@ function card(m,wd){
   return `<article class="m${isBra(m)?' br':''}${m.n==1?' op':''}">
     <div class="num">${t('match')}<b>${m.n}</b></div>
     <div><div class="teams">${side(m.a)}${RESULTS[m.n]?`<span class="score">${RESULTS[m.n][0]} – ${RESULTS[m.n][1]}${RESULTS[m.n].length>2?` <small style="font-size:14px">(${RESULTS[m.n][2]}–${RESULTS[m.n][3]} pen)</small>`:''}</span>`:'<span class="vs">×</span>'}${side(m.b)}</div>
-    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}${RESULTS[m.n]?'':`<button class="goi" data-going="${m.n}" aria-pressed="${going.has(m.n)}">${going.has(m.n)?'✓ ':''}${grp?grp.goLabel():''}</button>`}</div></div>
+    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}</div>${RESULTS[m.n]?'':`<button class="goi" data-going="${m.n}" aria-pressed="${going.has(m.n)}">${going.has(m.n)?'✓ ':''}${grp?grp.goLabel():''}</button>`}</div>
     <button class="star" data-fav="${m.n}" aria-pressed="${fav.has(m.n)}" aria-label="${t('fav')}" title="${t('fav')}">${fav.has(m.n)?'★':'☆'}</button>
   </article>`;
 }
@@ -93,7 +95,7 @@ function calHTML(list,main){
     for(let d=1;d<=days;d++){
       const ds=`${y}-${String(mi+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const ms=M.filter(m=>m.date==ds&&on.has(m.n));
-      if(!main){cells+=ms.length?`<div class="d has"><b>${d}</b>${ms.map(m=>`<span class="chipm${isBra(m)?' br':m.ko?' ko':''}" title="${t('match')} ${m.n}">${m.time} ${TM[m.a]?(PCODE[m.a]||m.a):m.a}×${TM[m.b]?(PCODE[m.b]||m.b):m.b}</span>`).join('')}</div>`:`<div class="d"><b>${d}</b></div>`;continue}
+      if(!main){cells+=ms.length?`<div class="d has"><b>${d}</b>${ms.map(m=>`<span class="chipm${isBra(m)?' br':m.ko?' ko':''}" title="${t('match')} ${m.n}">${going.has(m.n)?'✓ ':''}${m.time} ${TM[m.a]?(PCODE[m.a]||m.a):m.a}×${TM[m.b]?(PCODE[m.b]||m.b):m.b}</span>`).join('')}</div>`:`<div class="d"><b>${d}</b></div>`;continue}
       cells+=ms.length?`<button class="d has${F.date.value==ds?' sel':''}" data-day="${ds}"><b>${d}</b>${ms.map(m=>`<span class="n${isBra(m)?' br':m.ko?' ko':''}">${m.ko?t('st')[m.st].split(' ')[0]:m.g} ${m.n}</span>`).join('')}</button>`:`<div class="d"><b>${d}</b></div>`;
     }
     return `<div class="month"><h3>${label}</h3><div class="wk">${cells}</div></div>`;
@@ -141,7 +143,7 @@ let shared=(()=>{try{const q=new URLSearchParams(location.search).get('jogos');i
 function renderShared(){const box=$('#shared');const todo=shared.filter(n=>!fav.has(n));
   if(!todo.length){box.hidden=true;box.innerHTML='';return}
   const ms=M.filter(m=>todo.includes(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${user||!sb?t('shRecvP'):t('shRecvL')}</p></div><div class="shbtns">${user||!sb?`<button class="btn y" id="shAdd">${t('shAdd')}</button>`:`<button class="btn y" id="shLog">${t('shLog')}</button>`}<button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
+  box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${!needLogin()?t('shRecvP'):t('shRecvL')}</p></div><div class="shbtns">${!needLogin()?`<button class="btn y" id="shAdd">${t('shAdd')}</button>`:`<button class="btn y" id="shLog">${t('shLog')}</button>`}<button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
 const waIco='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.3 3.6 1.4.6 2 .6 2.7.5.7-.1 1.5-.6 1.7-1.2.2-.5.2-1 .1-1.2l-.3-.2z"/></svg>';
 function renderMine(){
   const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -155,7 +157,7 @@ function renderMine(){
   const shr=`<div class="shr"><a class="btn wa" id="shWa" href="https://wa.me/?text=${encodeURIComponent(shareText(list))}" target="_blank" rel="noopener">${waIco}${t('shWa')}</a><button class="pill" id="shMore">${navigator.share?t('shMore'):t('shCopy')}</button><span class="shmsg" id="shMsg" role="status"></span></div>`;
   $('#mstats').insertAdjacentHTML('afterend',shr.replace('class="shr"','class="shr" id="shbar"'));
   if(mview=='list'){$('#mbody').innerHTML=list.map(m=>card(m,1)).join('')+clr;return}
-  if(mview=='cal'){$('#mbody').innerHTML=calHTML(list,0)+clr;return}
+  if(mview=='cal'){$('#mbody').innerHTML=calHTML(list,0)+`<h3 class="mlh">${t('myLh')}</h3><p class="note">${t('myLp')}</p>`+list.map(m=>card(m,1)).join('')+clr;return}
   const cnt={},ord={};list.forEach((m,i)=>{cnt[m.city]=(cnt[m.city]||0)+1;(ord[m.city]=ord[m.city]||[]).push(m)});
   const LB={FOR:[-14,-14,'end',-30,14,-1],REC:[14,-8,'start',74,-2,1],SSA:[14,4,'start',90,8,1],BSB:[-14,-8,'end',-30,20,-1],BHZ:[14,-6,'start',118,0,1],RIO:[14,14,'start',122,16,1],SAO:[-14,10,'end',-30,40,-1],POA:[-14,0,'end',-30,24,-1]};
   const P2=k=>pr([CITY[k][2],CITY[k][3]]),K=innerWidth<600?1.8:1;
@@ -180,17 +182,25 @@ function render(){
   $('#count').textContent=t('games')(list.length);
   $('#vList').hidden=view!='list';$('#vCal').hidden=view!='cal';$('#vGrp').hidden=view!='grp';
   if(view=='list')renderList(list);if(view=='cal')renderCal(list);if(view=='grp')renderGrp();
-  $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==view));
+  $$('#jogos .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==view));
   $$('.city').forEach(g=>g.classList.toggle('on',g.dataset.city==F.city.value));
   $('#onlyFav').setAttribute('aria-pressed',onlyFav);
   renderMine();renderRes();grp?.render();
 }
 function setView(v){view=v;render();spy()}
+// "Minha Copa" tem dois níveis: Meus jogos e Meus grupos. Só um aparece por vez.
+let mine='meus';
+function showMine(k){mine=k=='grupos'?'grupos':'meus';$('#meus').hidden=mine!='meus';$('#grupos').hidden=mine!='grupos';
+  $$('#mysub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.my==mine));$$('#navm a').forEach(a=>a.classList.toggle('sel',a.hash=='#'+mine))}
+function goTo(id){if(id=='meus'||id=='grupos'){showMine(id);id='minha'}const e=document.getElementById(id);
+  if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function navMenu(on){$('#navm').hidden=!on;$('#navMy').setAttribute('aria-expanded',on)}
 let spyT=0;
 function spy(){
-  const ids=['jogos','classificacao','meus','grupos','historia'];let cur='';
+  const ids=['jogos','classificacao','minha','historia'];let cur='';
   for(const id of ids){const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=110)cur=id}
   $$('nav a').forEach(a=>{const h=(a.getAttribute('href')||'').slice(1);a.classList.toggle('on',h==cur);a.toggleAttribute('aria-current',a.classList.contains('on'))});
+  $('#navMy').classList.toggle('on',cur=='minha');
   $$('.mnav [data-m]').forEach(b=>{const k=b.dataset.m;b.classList.toggle('on',k=='chat'?false:k==cur)});
   const mx=document.documentElement.scrollHeight-innerHeight;$('#hbar').style.width=(mx>0?Math.min(100,scrollY/mx*100):0)+'%';
 }
@@ -276,7 +286,7 @@ function answer(q){
   }
   if(!any){say(t('notFound'),'b');return}
   list.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  if(pin||unpin){if(!unpin&&sb&&!user){wantFav(list.map(m=>m.n),'meus');say(t('lgNeed'),'b');return}list.forEach(m=>unpin?fav.delete(m.n):fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));
+  if(pin||unpin){if(!unpin&&needLogin()){wantFav(list.map(m=>m.n),'meus');say(t('lgNeed'),'b');return}list.forEach(m=>unpin?fav.delete(m.n):fav.add(m.n));st.set('bia-fav',JSON.stringify([...fav]));
     say((unpin?(P?'Tirei de Meus jogos: ':'Removed from My matches: '):(P?'Fixei em Meus jogos: ':'Pinned to My matches: '))+list.map(m=>m.n).join(', ')+(P?'. Veja na seção Meus jogos, no calendário ou no mapa.':'. See them in My matches, on the calendar or map.'),'b');render();return}
   if(!list.length){say(P?'Não achei jogos com essa combinação. Tente só a seleção, a cidade ou a data.':'No matches for that combination. Try just a team, a city or a date.','b');return}
   const head=[];
@@ -313,6 +323,9 @@ $('#clear').onclick=()=>{Object.values(F).forEach(e=>e.value='');onlyFav=false;r
 $('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
 $('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='BRA';setView('list');$('#jogos').scrollIntoView({behavior:'smooth'})};
 document.addEventListener('click',e=>{
+  if(e.target.closest('#navMy')){navMenu($('#navm').hidden);return}
+  navMenu(false);
+  const my=e.target.closest('[data-my],a[href="#meus"],a[href="#grupos"]');if(my){e.preventDefault();const k=my.dataset.my||my.hash.slice(1);if(my.dataset.my)showMine(k);else goTo(k);return}
   const gi=e.target.closest('[data-going]');if(gi){toggleGoing(+gi.dataset.going,gi.closest('section')?.id);return}
   const s=e.target.closest('[data-fav]');if(s){toggleFav(+s.dataset.fav,s.closest('section')?.id);return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
@@ -333,7 +346,7 @@ document.addEventListener('click',e=>{
   const mn=e.target.closest('[data-m]');if(mn){const k=mn.dataset.m;
     if(k=='chat'){$('#chat').classList.add('open');return}
     $('#chat').classList.remove('open');
-    document.getElementById(k).scrollIntoView({behavior:'smooth'})}
+    goTo(k)}
 });
 $('#cities').addEventListener('keydown',e=>{const c=e.target.closest('.city');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pickCity(c.dataset.city)}});
 $('#fab').onclick=()=>{const c=$('#chat');c.classList.toggle('open');if(c.classList.contains('open'))$('#ci').focus()};
@@ -351,7 +364,7 @@ setInterval(()=>{if(tipPause)return;tipI++;$('#biaTip').textContent=t('tips')[ti
 const SB_URL='https://znsahvufdmqucnnmyrlc.supabase.co',SB_KEY='sb_publishable_xAHxNBk_ORScfiUQWRtQlA_b58iLfH6';
 let sb=null,user=null,syncT=0,pulling=false,prof=null;
 const fromOAuth=/[?&#](code|access_token)=/.test(location.href);
-try{if(/^https?:/.test(location.protocol))sb=createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+try{if(!DEMO&&/^https?:/.test(location.protocol))sb=createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
 async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
 let profErr=false;
@@ -390,24 +403,27 @@ function acctUI(){renderShared();$('#lgOut2').hidden=!user;const b=$('#acct');b.
   else{b.textContent=t('lgIn');b.removeAttribute('aria-label')}}
 function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle('err',!!err)}
 function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);
-  if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
+  if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(DEMO)lgMsg(t('lgDemo'));else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
-const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
+const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
 $('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0,behavior:'smooth'})};
 $('#lgOut3').onclick=async()=>{await signOut();openLogin()};
 $('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
 $('#lgw').addEventListener('click',e=>{if(e.target.id=='lgw'){$('#lgw').hidden=true;dropPend()}});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#lgw').hidden){$('#lgw').hidden=true;dropPend()}});
-$('#lgGoogle').onclick=async()=>{if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#navm').hidden){navMenu(false);$('#navMy').focus()}
+  if(e.key=='Escape'&&!$('#lgw').hidden){$('#lgw').hidden=true;dropPend()}});
+$('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acctUI();applyPend();render();grp.onLogin();return}
+  if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 grp=initGrupos({L:()=>L,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
-  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],login:()=>$('#lgGoogle').click()});
+  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos')});
+showMine(location.hash=='#grupos'?'grupos':'meus');
 let ready=false; // evita carregar duas vezes quando a sessão chega pelos dois caminhos
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user&&!ready){ready=true;applyPend();pull();grp.onLogin()}}).catch(()=>acctUI());
   sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was&&!ready){ready=true;applyPend();pull();grp.onLogin();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user){prof=null;ready=false}})}
-else acctUI();
+else{if(DEMO&&st.get('bia-demo-user'))demoLogin();acctUI();if(user)grp.onLogin()}
 
 applyLang();
 if(shared.length)setTimeout(()=>$("#shared").scrollIntoView({behavior:"smooth"}),300);

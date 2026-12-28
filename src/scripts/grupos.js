@@ -1,4 +1,4 @@
-// Área "Meu grupo": criar, convidar e comparar jogos, agenda e cidades.
+// Área "Meus grupos": criar, convidar e comparar jogos, agenda e cidades.
 // Na prévia (x.DEMO) usa pessoas de exemplo; no site oficial fala com as funções de supabase/grupos.sql.
 import {GT} from '../data/i18n-grupos.js';
 import {CITY} from '../data/teams.js';
@@ -32,7 +32,7 @@ async function rpc(fn,args={}){
   const {gid,member,...rest}=args,a=fn=='group_remove'?{member}:fn=='group_new_link'?{gid}:rest;
   const {data,error}=await x.sb().rpc(fn,a);if(error)throw error;return data}
 const errText=e=>{const m=String(e&&e.message||'');console.warn('grupos',m);return GT[x.L()].err[Object.keys(g('err')).find(k=>k!='x'&&m.includes(k))||'x']};
-const signed=()=>x.DEMO||!!x.user();
+const signed=()=>!!x.user();
 async function load(){
   if(!signed()){S.gs=null;render();return}
   const n=++seq;last=Date.now();
@@ -46,7 +46,7 @@ const open=id=>{S.cur=id;S.sel=[];S.tab='jogos'};
 const join=code=>run(async()=>{const id=await rpc('group_join',{invite:code});S.inv=null;cleanUrl();open(id);S.panel='';await load();go()});
 const create=name=>run(async()=>{const id=await rpc('group_create',{group_name:name});S.draft='';open(id);S.panel='inv';await load();go()});
 const cleanUrl=()=>{try{const u=new URL(location.href);u.searchParams.delete('grupo');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
-const go=()=>setTimeout(()=>box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),60);
+const go=()=>setTimeout(x.show,60);
 async function readInvite(code){S.inv={code};
   try{const d=await rpc('group_invite',{invite:code});S.inv=d?{code,...d}:{code,bad:g('err').bad_invite}}catch(e){S.inv={code,bad:errText(e)}}
   render();go()}
@@ -115,7 +115,7 @@ function vPanel(q){
   if(S.panel=='inv'){const m=g('msg')(q.name,link(q));return `<div class="gp-box"><h3>${g('invH')}</h3><p class="gp-bub" id="gpTxt">${esc(m)}</p><div class="gp-act"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">${x.waIco}${g('wa')}</a>${btn('copy','',g('copy'))}</div><p class="gp-hint">${g('invN')}</p>${msgLine()}</div>`}
   if(S.panel=='man')return `<div class="gp-box"><h3>${g('mgH')}</h3><ul class="gp-ppl2">${people(q).map(p=>`<li>${av(p)}<span><b>${p.nm}</b>${p.owner?`<small>${g('made')}</small>`:''}</span>${q.owner&&!p.me?btn('rm',p.id,S.sure==p.id?g('rmOk'):g('rm')):''}</li>`).join('')}</ul><div class="gp-act">${q.owner?btn('link','',g('link')):''}${btn('leave','',S.sure=='leave'?g('leaveOk'):g('leave'))}</div>${msgLine()}</div>`;
   return ''}
-const vForm=canc=>`<form data-gpf="new" novalidate><label for="gpName">${g('name')}</label><input id="gpName" maxlength="40" autocomplete="off" placeholder="${g('nameEx')}" value="${esc(S.draft)}"><div class="gp-act"><button class="btn y" ${S.busy?'disabled':''}>${signed()?g('create'):g('createL')}</button>${canc?btn('panel','',g('cancel')):''}</div>${msgLine()}</form>`;
+const vForm=canc=>`<form data-gpf="new" novalidate><label for="gpName">${g('name')}</label><input id="gpName" maxlength="40" autocomplete="off" placeholder="${g('nameEx')}" value="${esc(S.draft)}"><div class="gp-act"><button class="btn y" ${S.busy?'disabled':''}>${g('create')}</button>${canc?btn('panel','',g('cancel')):''}</div>${msgLine()}</form>`;
 function vInvite(){const i=S.inv;
   if(i.bad)return `<div class="wrap gp-in"><div class="gp-box"><p role="status">${i.bad}</p><div class="gp-act">${btn('noinv','',g('jNo'))}</div></div></div>`;
   if(!i.name)return `<div class="wrap gp-in"><p>${g('load')}</p></div>`;
@@ -136,12 +136,12 @@ function render(){
   else if(q)h+=vGroup(q);
   else if(signed()&&S.err)h+=`<div class="wrap gp-in"><div class="gp-box"><p>${esc(S.err)}</p><div class="gp-act">${btn('retry','',g('retry'))}</div></div></div>`;
   else if(signed()&&!S.gs)h+=`<div class="wrap gp-in"><p>${g('load')}</p></div>`;
-  else h+=`<div class="wrap gp-in gp-hero"><div><h2>${g('h')}</h2><p class="gp-lead">${g('s')}</p></div><div class="gp-box">${vForm()}</div></div>`;
+  else h+=`<div class="wrap gp-in gp-hero"><div><h2>${g('h')}</h2><p class="gp-lead">${g('s')}</p></div><div class="gp-box">${signed()?vForm():`<h3>${g('outH')}</h3><p>${g('outP')}</p><div class="gp-act">${btn('login','',g('outB'),'btn y')}</div>`}</div></div>`;
   box.innerHTML=h;if(fk)box.querySelector(fk)?.focus({preventScroll:true})}
 
 box.addEventListener('input',e=>{if(e.target.id=='gpName')S.draft=e.target.value});
 box.addEventListener('submit',e=>{e.preventDefault();const v=S.draft.trim();if(!v){S.msg=g('needName');render();document.getElementById('gpName').focus();return}
-  if(!signed()){ls.set('bia-newgrp',v);x.login();return}create(v)});
+  if(signed())create(v)});
 box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;const a=b.dataset.gp,v=b.dataset.gv,q=group();
   if(a!='rm'&&a!='leave')S.sure='';
   if(a=='going'){x.toggleGoing(+v);return}
@@ -156,6 +156,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
   else if(a=='rm'||a=='leave'){const id=a=='rm'?v:q.members.find(m=>m.me).id,k=a=='rm'?v:'leave';if(S.sure!=k){S.sure=k;render();return}
     S.sure='';run(async()=>{await rpc('group_remove',{member:id,gid:q.id});if(a=='leave')S.panel='';await load()});return}
   else if(a=='join'){if(!signed()){ls.set('bia-join',v);x.login();return}join(v);return}
+  else if(a=='login'){ls.set('bia-newgrp','1');x.login();return}
   else if(a=='noinv'){S.inv=null;S.msg='';cleanUrl()}
   else if(a=='demoinv'){readInvite('exemplo');return}
   else if(a=='retry'){S.err='';render();load();return}
@@ -163,11 +164,10 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
 // Atualiza os planos das amigas quando a pessoa volta para a aba
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.gs&&Date.now()-last>3e4)load()});
 {let c='';try{c=new URLSearchParams(location.search).get('grupo')||''}catch(e){}if(/^[a-z0-9]{6,40}$/.test(c))readInvite(c)}
-if(x.DEMO)load();
 return {render,
   needGo:()=>g('needGo'),goLabel:()=>g('go'),
   // depois do login: conclui o que a pessoa tinha pedido (entrar ou criar) e carrega os grupos
-  onLogin(){const j=ls.take('bia-join'),n=ls.take('bia-newgrp');if(j)join(j);else if(n)create(n);else load()},
+  onLogin(){const j=ls.take('bia-join'),n=ls.take('bia-newgrp');if(j){join(j);return}load().then(()=>{if(n){go();setTimeout(()=>document.getElementById('gpName')?.focus({preventScroll:true}),500)}})},
   onLogout(){seq++;S.gs=null;S.cur=null;S.sel=[];S.panel='';render()},
   drop(){ls.take('bia-join');ls.take('bia-newgrp')}}
 }

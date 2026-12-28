@@ -1,10 +1,10 @@
-// Textos da área "Meu grupo" (combinar jogos com amigas), em português e inglês.
+// Textos da área "Meus grupos" (combinar jogos com amigas), em português e inglês.
 export const GT={
 pt:{
  h:"Vá aos jogos com as suas amigas",s:"Crie um grupo, mande o link e descubra em quais jogos, dias e cidades vocês vão estar juntas.",
- demo:"Prévia com pessoas de exemplo. No site oficial, o grupo é criado com a sua conta Google.",
+ demo:"Prévia: o login é simulado e as pessoas são de exemplo.",outH:"Entre para criar um grupo",outP:"O grupo fica na sua conta, junto com os jogos que você salvou e os que você vai ao estádio.",outB:"Entrar com Google",
  demoI:"Ver como a amiga recebe o convite",
- name:"Nome do grupo",nameEx:"Ex.: Meninas na Copa",create:"Criar grupo",createL:"Entrar com Google e criar",needName:"Dê um nome ao grupo.",cancel:"Cancelar",
+ name:"Nome do grupo",nameEx:"Ex.: Meninas na Copa",create:"Criar grupo",needName:"Dê um nome ao grupo.",cancel:"Cancelar",
  you:"Você",youL:"você",and:" e ",noname:"Participante",ppl:n=>n+(n==1?" pessoa":" pessoas"),games:n=>n+(n==1?" jogo":" jogos"),
  all:"Todo mundo",who:"Quem você quer ver",pick:"Seus grupos",newG:"Novo grupo",invite:"Convidar",manage:"Gerenciar",
  say0:n=>`O grupo tem <b>${n}</b> com duas ou mais pessoas no estádio. Toque nos nomes para comparar.`,say00:"Ainda não há jogo com duas pessoas no estádio. Marque os seus em “Vou ao estádio”.",sayA:"Convide as amigas para comparar os jogos.",
@@ -21,14 +21,14 @@ pt:{
  mgH:"Pessoas do grupo",rm:"Remover",rmOk:"Confirmar",leave:"Sair do grupo",leaveOk:"Confirmar saída",link:"Trocar o link do convite",linked:"Pronto. O link antigo não funciona mais.",made:"criou o grupo",
  jT:(b,g)=>b?`${b} chamou você para ${g}`:`Você foi convidada para ${g}`,jP:"Entre para ver em quais jogos vocês vão estar juntas.",jSee:"O grupo vai ver",jSeeL:["Seu nome e sua foto do Google","Os jogos que você salvou","Os jogos em que você vai ao estádio, com dia e cidade"],
  jNot:"O grupo não vai ver",jNotL:["E-mail, WhatsApp e Instagram","Seus outros grupos"],jIn:"Entrar com Google e participar",jInU:"Participar do grupo",jNo:"Agora não",jQ:"Você pode sair do grupo quando quiser.",
- needGo:"Entre com sua conta Google para marcar os jogos em que você vai.",needGr:"Entre com sua conta Google para usar os grupos.",
+ needGo:"Entre com sua conta Google para marcar os jogos em que você vai.",
  err:{bad_invite:"Este convite não funciona mais. Peça um novo link para quem criou o grupo.",group_full:"Este grupo já tem 30 pessoas, que é o limite.",too_many_groups:"Você já participa de 10 grupos, que é o limite.",not_allowed:"Só quem criou o grupo pode fazer isso.",x:"Não consegui falar com o servidor. Tente de novo em instantes."},load:"Carregando seus grupos…",retry:"Tentar de novo"
 },
 en:{
  h:"Go to the matches with your friends",s:"Create a group, send the link and find out which matches, days and cities you will share.",
- demo:"Preview with sample people. On the official site, groups are created with your Google account.",
+ demo:"Preview: sign-in is simulated and the people are samples.",outH:"Sign in to create a group",outP:"The group lives in your account, along with the matches you saved and the ones you are going to.",outB:"Sign in with Google",
  demoI:"See what an invited friend sees",
- name:"Group name",nameEx:"E.g. Girls at the Cup",create:"Create group",createL:"Sign in with Google and create",needName:"Give the group a name.",cancel:"Cancel",
+ name:"Group name",nameEx:"E.g. Girls at the Cup",create:"Create group",needName:"Give the group a name.",cancel:"Cancel",
  you:"You",youL:"you",and:" and ",noname:"Member",ppl:n=>n+(n==1?" person":" people"),games:n=>n+(n==1?" match":" matches"),
  all:"Everyone",who:"Who do you want to see",pick:"Your groups",newG:"New group",invite:"Invite",manage:"Manage",
  say0:n=>`The group has <b>${n}</b> with two or more people at the stadium. Tap names to compare.`,say00:"No match has two people at the stadium yet. Mark yours with “I'm going”.",sayA:"Invite your friends to compare matches.",
@@ -45,6 +45,6 @@ en:{
  mgH:"People in the group",rm:"Remove",rmOk:"Confirm",leave:"Leave group",leaveOk:"Confirm leaving",link:"Change the invite link",linked:"Done. The old link no longer works.",made:"created the group",
  jT:(b,g)=>b?`${b} invited you to ${g}`:`You are invited to ${g}`,jP:"Join to see which matches you will share.",jSee:"The group will see",jSeeL:["Your Google name and photo","The matches you saved","The matches you are going to, with day and city"],
  jNot:"The group won't see",jNotL:["Email, WhatsApp and Instagram","Your other groups"],jIn:"Sign in with Google and join",jInU:"Join the group",jNo:"Not now",jQ:"You can leave the group at any time.",
- needGo:"Sign in with Google to mark the matches you are going to.",needGr:"Sign in with Google to use groups.",
+ needGo:"Sign in with Google to mark the matches you are going to.",
  err:{bad_invite:"This invite no longer works. Ask the group's creator for a new link.",group_full:"This group already has 30 people, which is the limit.",too_many_groups:"You are already in 10 groups, which is the limit.",not_allowed:"Only the group's creator can do this.",x:"Couldn't reach the server. Try again in a moment."},load:"Loading your groups…",retry:"Try again"
 }};
