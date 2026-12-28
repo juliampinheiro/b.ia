@@ -513,3 +513,10 @@ footer .wrap{padding-top:28px;padding-bottom:104px;display:flex;flex-wrap:wrap;g
 @media(max-width:900px) and (min-width:721px){nav a{padding:10px 7px;font-size:14px}}
 @media(max-width:980px){header .logo small{display:none}}
 @media(max-width:900px) and (min-width:721px){header .wrap{gap:8px}nav{gap:0}.navd>button{padding:10px 7px;font-size:14px}.logo{font-size:22px}}
+
+/* agenda em imagem */
+.gp-shr{margin-bottom:16px}
+.gp-img{grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center;max-width:860px;margin-bottom:20px}.gp-img>p{grid-column:1/-1}
+.gp-img img{width:100%;max-height:380px;object-fit:contain;display:block;border-radius:10px}
+.gp-img>div{display:grid;gap:12px}.gp-dl{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:620px){.gp-img{grid-template-columns:minmax(0,1fr)}}

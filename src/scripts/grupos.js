@@ -8,7 +8,7 @@ export function initGrupos(x){
 const box=document.getElementById('grupos'),M=[...MM].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 const g=k=>GT[x.L()][k],esc=x.esc;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},take:k=>{const v=ls.get(k);try{localStorage.removeItem(k)}catch(e){}return v}};
-const S={gs:null,cur:null,sel:[],tab:'jogos',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null};
+const S={gs:null,cur:null,sel:[],tab:'jogos',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
 let seq=0,last=0;
 
 // ----- dados -----
@@ -59,7 +59,7 @@ function people(q){
   const first=q.members.map(m=>(m.name||'').trim().split(/\s+/)[0]);
   return q.members.map((m,i)=>{const w=(m.name||'').trim().split(/\s+/).filter(Boolean),dup=first.filter(f=>f==first[i]).length>1&&w.length>1;
     const nm=m.me?g('you'):w.length?w[0]+(dup?' '+w[w.length-1][0]+'.':''):g('noname');
-    return {id:m.id,me:!!m.me,owner:m.owner,nm:esc(nm),ini:esc((w.length>1&&!x.DEMO?w[0][0]+w[w.length-1][0]:(w[0]||nm).slice(0,2)).toUpperCase()),
+    return {id:m.id,me:!!m.me,owner:m.owner,raw:nm,nm:esc(nm),rini:((w.length>1&&!x.DEMO?w[0][0]+w[w.length-1][0]:(w[0]||nm).slice(0,2)).toUpperCase()),ini:esc((w.length>1&&!x.DEMO?w[0][0]+w[w.length-1][0]:(w[0]||nm).slice(0,2)).toUpperCase()),
       col:COL[i%COL.length],pic:/^https:\/\//.test(m.pic||'')?m.pic:'',go:new Set(m.me?x.going:m.going),fav:new Set(m.me?x.fav:m.fav)}})}
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+g('and')+a[a.length-1];
 const nm=ps=>and(ps.map(p=>p.nm)),low=ps=>and(ps.map(p=>p.me?g('youL'):p.nm));
@@ -93,13 +93,53 @@ function vJogos(ps,all){const sel=S.sel.length,any=M.filter(m=>goers(m,ps).lengt
   return `<h3>${sel?g('same'):g('tog')}</h3>${tg.length?cards(tg,ps):all.length<2?empty(g('none1'),btn('panel','inv',g('invite'),'btn y')):empty(g('none'))}
   ${nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:''}
   ${rest.length?`<h3>${sel?g('restS'):g('rest')}</h3>${cards(rest,ps)}`:''}`}
-function vAgenda(ps){const ds=[...new Set(M.filter(m=>goers(m,ps).length+savers(m,ps).length).map(m=>m.date))];if(!ds.length)return empty(g('agE'));
+// Uma linha por dia; em cada pessoa, as cidades do dia e se é junto (tg), sozinha (go) ou só salvo (st).
+function agenda(ps){const ds=[...new Set(M.filter(m=>goers(m,ps).length+savers(m,ps).length).map(m=>m.date))];
+  return ds.map(d=>{const ms=M.filter(m=>m.date==d);return {d,cells:ps.map(p=>{const a=ms.filter(m=>p.go.has(m.n)),l=a.length?a:ms.filter(m=>p.fav.has(m.n));
+    return [...new Set(l.map(m=>m.city))].map(c=>{const mc=l.filter(m=>m.city==c);return {c,ms:mc,k:a.length?(mc.some(m=>goers(m,ps).length>1)?'tg':'go'):'st'}})})}})}
+const KN={tg:'kT',go:'kG',st:'kS'};
+function vAgenda(ps){const rows=agenda(ps);if(!rows.length)return empty(g('agE'));
   const cell=(c,k)=>`<i class="gp-ce ${k}">${c}</i>`;
-  return `<div class="gp-key"><span>${cell('RIO','tg')}${g('kT')}</span><span>${cell('RIO','')}${g('kG')}</span><span>${cell('RIO','st')}${g('kS')}</span></div>
-  <div class="gp-scr" tabindex="0" role="region" aria-label="${g('tA')}"><table class="gp-ag" style="min-width:${64+ps.length*52}px"><thead><tr><th scope="col">${g('day')}</th>${ps.map(p=>`<th scope="col">${av(p)}<small>${p.nm}</small></th>`).join('')}</tr></thead><tbody>${ds.map(d=>{const ms=M.filter(m=>m.date==d);
-    return `<tr><th scope="row">${dd(d)}<small>${wd(d)}</small></th>${ps.map(p=>{const a=ms.filter(m=>p.go.has(m.n)),s=ms.filter(m=>p.fav.has(m.n)&&!p.go.has(m.n)),l=a.length?a:s;
-      return `<td>${[...new Set(l.map(m=>m.city))].map(c=>{const mc=l.filter(m=>m.city==c),k=a.length?(mc.some(m=>goers(m,ps).length>1)?'tg':''):'st';
-        return `<i class="gp-ce ${k}" title="${x.t('match')} ${mc.map(m=>m.n).join(', ')}, ${CITY[c][0]}: ${g(k=='tg'?'kT':k=='st'?'kS':'kG')}">${c}<span class="gp-sr">, ${g(k=='tg'?'kT':k=='st'?'kS':'kG')}</span></i>`}).join('')}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
+  return `<div class="gp-shr">${btn('img','',x.waIco+g('imgB'),'btn wa',S.img?'aria-expanded="true"':'')}</div>${vImg()}
+  <div class="gp-key"><span>${cell('RIO','tg')}${g('kT')}</span><span>${cell('RIO','')}${g('kG')}</span><span>${cell('RIO','st')}${g('kS')}</span></div>
+  <div class="gp-scr" tabindex="0" role="region" aria-label="${g('tA')}"><table class="gp-ag" style="min-width:${64+ps.length*52}px"><thead><tr><th scope="col">${g('day')}</th>${ps.map(p=>`<th scope="col">${av(p)}<small>${p.nm}</small></th>`).join('')}</tr></thead><tbody>${rows.map(w=>`<tr><th scope="row">${dd(w.d)}<small>${wd(w.d)}</small></th>${w.cells.map(l=>`<td>${l.map(z=>`<i class="gp-ce ${z.k}" title="${x.t('match')} ${z.ms.map(m=>m.n).join(', ')}, ${CITY[z.c][0]}: ${g(KN[z.k])}">${z.c}<span class="gp-sr">, ${g(KN[z.k])}</span></i>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+// ----- imagem da agenda -----
+const canFile=f=>{try{return !!navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+const canCopy=()=>!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
+const imgText=()=>g('imgT')(group().name,x.SITE);
+function vImg(){const i=S.img;if(!i)return '';if(i.wait)return `<div class="gp-box gp-img"><p role="status">${g('imgW')}</p></div>`;
+  const wa=`https://wa.me/?text=${encodeURIComponent(imgText())}`;
+  return `<div class="gp-box gp-img"><img src="${i.url}" alt="${esc(g('imgA')(group().name))}"><div><h3>${g('imgH')}</h3><p>${g(i.share?'imgP':'imgPc')}</p><div class="gp-act">${i.share?btn('imgshare','',x.waIco+g('wa'),'btn wa'):''}
+   ${!i.share&&canCopy()?btn('imgcopy','',g('imgC'),'btn y'):''}<a class="pill gp-dl" href="${i.url}" download="agenda-copa-2027.png">${g('imgD')}</a>${i.share?'':`<a class="btn wa" href="${wa}" target="_blank" rel="noopener">${g('imgO')}</a>`}${btn('imgx','',g('imgX'))}</div><p class="gp-hint">${g('imgN')}</p>${msgLine()}</div></div>`}
+function dropImg(){if(S.img&&S.img.url)URL.revokeObjectURL(S.img.url);S.img=null}
+async function makeImg(){
+  const q=group(),all=people(q),ps=S.sel.length?all.filter(p=>S.sel.includes(p.id)):all,me=S.img={wait:true};render();
+  try{await Promise.all(['400 60px Anton','500 24px Archivo','700 24px Archivo','800 24px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
+  const blob=await new Promise(ok=>drawImg(q.name,ps,agenda(ps)).toBlob(ok,'image/png'));
+  if(S.img!==me)return;if(!blob){S.img=null;render();return}
+  const file=new File([blob],'agenda-copa-2027.png',{type:'image/png'});
+  S.img={file,blob,url:URL.createObjectURL(blob),share:canFile(file)};S.msg='';render();box.querySelector('.gp-img')?.scrollIntoView({block:'nearest'})}
+function drawImg(name,ps,rows){
+  const P=56,D=132,CW=Math.max(104,Math.floor((1080-2*P-D)/ps.length)),W=Math.max(1080,2*P+D+CW*ps.length),RH=78,T=330,H=T+rows.length*RH+210;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const text=(t,X,Y,font,col,al='left',max)=>{c.font=font;c.fillStyle=col;c.textAlign=al;c.textBaseline='alphabetic';
+    if(max&&c.measureText(t).width>max){while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}c.fillText(t,X,Y)};
+  const rr=(X,Y,w,h,r)=>{c.beginPath();c.roundRect(X,Y,w,h,r)};
+  const chip=(X,Y,w,h,t,k)=>{rr(X,Y,w,h,12);if(k=='st'){c.setLineDash([7,5]);c.lineWidth=2.5;c.strokeStyle='#8b857b';c.stroke();c.setLineDash([])}else{c.fillStyle=k=='tg'?'#e66a46':'#e8dfcf';c.fill()}
+    let z=25;c.font=`800 ${z}px Archivo`;while(z>12&&c.measureText(t).width>w-8)c.font=`800 ${--z}px Archivo`;text(t,X+w/2,Y+h/2+z*.36,c.font,k=='st'?'#5e5a53':'#20252b','center')};
+  c.fillStyle='#f0eade';c.fillRect(0,0,W,H);
+  let z=76;c.font=`400 ${z}px Anton`;const N=name.toLocaleUpperCase();while(z>38&&c.measureText(N).width>W-2*P)c.font=`400 ${--z}px Anton`;
+  text(N,P,124,c.font,'#20252b','left',W-2*P);text(g('imgS'),P,172,'500 29px Archivo','#5e5a53');
+  // na imagem vai o nome da pessoa: "Você" confundiria quem recebe
+  const mine=()=>{const m=(x.user()||{}).user_metadata||{};return (m.full_name||m.name||'').trim().split(/\s+/)[0]||g('noname')};
+  ps.forEach((p,i)=>{const X=P+D+CW*i+CW/2,nome=p.me?mine():p.raw,ini=p.me&&x.DEMO?nome.slice(0,2).toUpperCase():p.rini;c.beginPath();c.arc(X,244,28,0,7);c.fillStyle=p.col;c.fill();text(ini,X,253,'800 23px Archivo','#fff','center');text(nome,X,304,'700 23px Archivo','#20252b','center',CW-8)});
+  rows.forEach((w,i)=>{const Y=T+i*RH;rr(P-14,Y,W-2*P+28,RH-8,16);c.fillStyle='#fffdf8';c.fill();
+    text(dd(w.d),P+6,Y+33,'800 27px Archivo','#20252b');text(wd(w.d),P+6,Y+58,'500 21px Archivo','#5e5a53');
+    w.cells.forEach((l,j)=>{if(!l.length)return;const X=P+D+CW*j+6,cw=(CW-12-4*(l.length-1))/l.length;l.forEach((q,n)=>chip(X+n*(cw+4),Y+9,cw,RH-26,q.c,q.k))})});
+  let X=P,Y=T+rows.length*RH+18;['tg','go','st'].forEach(k=>{chip(X,Y,72,40,'RIO',k);const t=g(KN[k]);text(t,X+84,Y+28,'500 24px Archivo','#5e5a53');X+=84+c.measureText(t).width+34});
+  c.fillStyle='#e66a46';c.fillRect(0,H-108,W,108);text(g('imgF'),P,H-43,'700 27px Archivo','#20252b');text('suacopanobrasil.com.br',W-P,H-39,'400 40px Anton','#20252b','right');
+  return cv}
 const LB={RIO:[4,33,'start'],SAO:[-19,8,'end'],BHZ:[-19,0,'end']};
 function vCidades(ps){const by={};M.forEach(m=>goers(m,ps).forEach(p=>{const c=by[m.city]=by[m.city]||new Map();c.set(p,[...(c.get(p)||[]),m])}));
   const dots=Object.entries(CITY).map(([k,c])=>{const [X,Y]=x.pr([c[2],c[3]]),n=by[k]?by[k].size:0,l=LB[k]||[-19,5,'end'];
@@ -146,6 +186,11 @@ box.addEventListener('submit',e=>{e.preventDefault();const v=S.draft.trim();if(!
   if(signed())create(v)});
 box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;const a=b.dataset.gp,v=b.dataset.gv,q=group();
   if(a!='rm'&&a!='leave')S.sure='';
+  if(['who','tab','open','panel','going','fav'].includes(a))dropImg();
+  if(a=='img'){if(S.img&&!S.img.wait){dropImg();render()}else if(!S.img)makeImg();return}
+  if(a=='imgx'){dropImg();render();return}
+  if(a=='imgshare'){navigator.share({files:[S.img.file],text:imgText()}).catch(e=>{if(e.name!='AbortError'){S.msg=g('imgE');render()}});return}
+  if(a=='imgcopy'){const say=k=>{S.msg=g(k);render()};navigator.clipboard.write([new ClipboardItem({'image/png':S.img.blob})]).then(()=>say('imgOk'),()=>say('imgE'));return}
   if(a=='going'){x.toggleGoing(+v);return}
   if(a=='fav'){x.toggleFav(+v);return}
   if(a=='who'){if(!v)S.sel=[];else S.sel=S.sel.includes(v)?S.sel.filter(i=>i!=v):[...S.sel,v];if(S.sel.length==q.members.length&&S.sel.length<2)S.sel=[]}
@@ -170,6 +215,6 @@ return {render,
   needGo:()=>g('needGo'),goLabel:()=>g('go'),
   // depois do login: conclui o que a pessoa tinha pedido (entrar ou criar) e carrega os grupos
   onLogin(){const j=ls.take('bia-join'),n=ls.take('bia-newgrp');if(j){join(j);return}load().then(()=>{if(n){go();setTimeout(()=>document.getElementById('gpName')?.focus({preventScroll:true}),500)}})},
-  onLogout(){seq++;S.gs=null;S.cur=null;S.sel=[];S.panel='';render()},
+  onLogout(){seq++;dropImg();S.gs=null;S.cur=null;S.sel=[];S.panel='';render()},
   drop(){ls.take('bia-join');ls.take('bia-newgrp')}}
 }
