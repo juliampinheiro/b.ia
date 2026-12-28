@@ -450,7 +450,7 @@ $('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acct
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
-grp=initGrupos({L:()=>L,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
+grp=initGrupos({L:()=>L,ticket:TICKET,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
   team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos'),prof:()=>pf,first:firstName,edit:()=>goTo('perfil'),NOVO,changed:()=>jr?.render()});
 per=initPerfil({L:()=>L,DEMO,esc,user:()=>user,prof:()=>pf,state:()=>pfSt,saved:m=>{if(jr.saved())return;goTo('jogos');toast(m)},first:firstName,save:savePerfil,render,retry:()=>{pfSt='';render();pull()},
   login:()=>{try{localStorage.setItem('bia-newprof','1')}catch(e){}$('#lgGoogle').click()}});

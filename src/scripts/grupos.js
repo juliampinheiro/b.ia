@@ -10,7 +10,7 @@ export function initGrupos(x){
 const box=document.getElementById('grupos'),M=[...MM].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 const g=k=>GT[x.L()][k],esc=x.esc;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},take:k=>{const v=ls.get(k);try{localStorage.removeItem(k)}catch(e){}return v}};
-const S={gs:null,cur:null,sel:[],tab:'jogos',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
+const S={gs:null,cur:null,sel:[],tab:'agenda',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
 let seq=0,last=0;
 
 // ----- dados -----
@@ -45,7 +45,7 @@ async function load(){
   }catch(e){if(n!=seq)return;if(!S.gs)S.err=errText(e)}
   render();x.changed()}
 async function run(fn){if(S.busy)return;S.busy=true;S.msg='';render();try{await fn()}catch(e){S.msg=errText(e)}S.busy=false;render()}
-const open=id=>{S.cur=id;S.sel=[];S.tab='jogos'};
+const open=id=>{S.cur=id;S.sel=[];S.tab='agenda'};
 const join=code=>run(async()=>{const id=await rpc('group_join',{invite:code});S.inv=null;cleanUrl();open(id);S.panel='';await load();go()});
 const create=name=>run(async()=>{const id=await rpc('group_create',{group_name:name});S.draft='';open(id);S.panel='inv';await load();go()});
 const cleanUrl=()=>{try{const u=new URL(location.href);u.searchParams.delete('grupo');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
@@ -91,17 +91,18 @@ const about=(p,...more)=>[...more,p.team,p.club].filter(Boolean).join(' · ');
 const vWho=p=>`<div class="gp-pf">${av(p)}<div><b>${p.me?esc((x.prof()||{}).nick||x.first()):p.nm}</b>${p.real&&p.real!=p.nm?`<small>${p.real}</small>`:''}${p.team?`<p>${g('pfT')} <strong>${p.team}</strong></p>`:''}${p.club?`<p>${g('pfC')} <strong>${p.club}</strong></p>`:''}${p.me?btn('perfil','',g('pfE')):''}</div></div>`;
 // Só dá para marcar por você. Vendo os planos de outra pessoa, os botões somem para não parecer que são dela.
 const mineOn=()=>!S.sel.length||S.sel.includes((group().members.find(m=>m.me)||{}).id);
+// Uma linha por jogo: data e hora, o jogo com quem vai, e os mesmos botões da tabela de jogos.
 function card(m,ps){const o=goers(m,ps),s=savers(m,ps),me=x.going.has(m.n),sv=x.fav.has(m.n);
-  return `<article class="gp-c" id="gpj${m.n}"><div><div class="gp-wh">${x.t('match')} ${m.n}, ${wd(m.date)} ${dd(m.date)} ${g('at')} ${m.time}</div><div class="gp-vs">${vs(m)}</div><div class="gp-wh">${CITY[m.city][0]}, ${CITY[m.city][1]}</div></div>
-  ${o.length?`<div class="gp-who">${avs(o)}<span>${g('goes')(nm(o),o.length)}</span></div>`:''}${s.length?`<div class="gp-who gp-mu">${avs(s)}<span>${g('saved')(nm(s),s.length)}</span></div>`:''}
-  ${mineOn()?`<div class="gp-me"><span>${g('mineL')}</span><div class="gp-act">${btn('going',m.n,(me?'✓ ':'')+g('goMe'),'pill',`aria-pressed="${me}"`)}${btn('fav',m.n,sv?'★ '+g('svd'):'☆ '+g('sv'),'pill',`aria-pressed="${sv}"`)}</div></div>`:me&&!o.some(p=>p.me)?`<p class="gp-too">✓ ${g('tooMe')}</p>`:''}</article>`}
+  return `<article class="gp-c" id="gpj${m.n}"><div class="gp-dt"><b>${dd(m.date)}</b><span>${wd(m.date)}, ${m.time}</span></div>
+  <div class="gp-inf"><div class="gp-vs">${vs(m)}</div><div class="gp-wh">${x.t('match')} ${m.n} · ${CITY[m.city][0]}, ${CITY[m.city][1]}</div>
+  ${o.length?`<div class="gp-who">${avs(o)}<span>${g('goes')(nm(o),o.length)}</span></div>`:''}${s.length?`<div class="gp-who gp-mu">${avs(s)}<span>${g('saved')(nm(s),s.length)}</span></div>`:''}</div>
+  ${mineOn()?`<div class="mact">${btn('going',m.n,(me?'<b aria-hidden="true">✓</b>':x.ticket)+g('go'),'goi',`aria-pressed="${me}"`)}${btn('fav',m.n,sv?'★':'☆','star',`aria-pressed="${sv}" aria-label="${g(sv?'svd':'sv')}" title="${g(sv?'svd':'sv')}"`)}</div>`:me&&!o.some(p=>p.me)?`<p class="gp-too">✓ ${g('tooMe')}</p>`:''}</article>`}
 const cards=(ms,ps)=>`<div class="gp-cards">${ms.map(m=>card(m,ps)).join('')}</div>`;
 const empty=(t,b='')=>`<div class="gp-emp"><p>${t}</p>${b}</div>`;
 function vJogos(ps,all){const sel=S.sel.length,any=M.filter(m=>goers(m,ps).length+savers(m,ps).length);
   if(sel==1)return any.length?`<h3>${g('of')(ps[0].me?g('youL'):ps[0].nm)}</h3>${ps[0].me?'':`<p class="gp-hint gp-ro">${g('only')(ps[0].nm)}</p>`}${cards(any,all)}`:empty(g('noneP')(ps[0].nm));
-  const need=sel||2,tg=M.filter(m=>goers(m,ps).length>=need),rest=any.filter(m=>!tg.includes(m)),nr=near(ps);
+  const need=sel||2,tg=M.filter(m=>goers(m,ps).length>=need),rest=any.filter(m=>!tg.includes(m));
   return `<h3>${sel?g('same'):g('tog')}</h3>${tg.length?cards(tg,ps):all.length<2?empty(g('none1'),btn('panel','inv',g('invite'),'btn y')):empty(g('none'))}
-  ${nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:''}
   ${rest.length?`<h3>${sel?g('restS'):g('rest')}</h3>${cards(rest,ps)}`:''}`}
 // Uma linha por jogo, separada por dia. k: tg = juntas neste jogo, go = vai, st = só salvou.
 function agenda(ps){const by=new Map();
@@ -117,8 +118,7 @@ const clashes=(games,ps)=>ps.map(p=>{const l=games.map(w=>w.m).filter(m=>p.go.ha
   return new Set(l.map(m=>m.city)).size>1?g('sameDay')(p.nm,and(l.map(m=>CITY[m.city][0]))):''}).filter(Boolean);
 function vAgenda(ps){const days=agenda(ps);if(!days.length)return empty(g('agE'));
   const cell=k=>k?`<i class="gp-ce ${k}"><span aria-hidden="true">${SY[k]}</span><span class="gp-sr">${g(KN[k])}</span></i>`:'';
-  return `<div class="gp-shr">${btn('img','',x.waIco+g('imgB'),'btn wa',S.img?'aria-expanded="true"':'')}</div>${vImg()}
-  <div class="gp-key">${['tg','go','st'].map(k=>`<span><i class="gp-ce ${k}" aria-hidden="true">${SY[k]}</i>${g(KN[k])}</span>`).join('')}</div>
+  return `<div class="gp-shr"><div class="gp-key">${['tg','go','st'].map(k=>`<span><i class="gp-ce ${k}" aria-hidden="true">${SY[k]}</i>${g(KN[k])}</span>`).join('')}</div>${btn('img','',x.waIco+g('imgB'),'btn wa',S.img?'aria-expanded="true"':'')}</div>${vImg()}
   <div class="gp-scr" tabindex="0" role="region" aria-label="${g('tA')}"><table class="gp-ag" style="--n:${ps.length}"><thead><tr><th scope="col">${g('gameC')}</th>${ps.map(p=>`<th scope="col">${av(p)}<small>${p.nm}</small></th>`).join('')}</tr></thead>${days.map(({d,games})=>`<tbody><tr class="gp-dy"><th scope="rowgroup" colspan="${ps.length+1}"><span>${dd(d)} <small>${wdl(d)}${games.length>1?`, ${g('games')(games.length)}`:''}</small></span></th></tr>${games.map(({m,cells})=>`<tr><th scope="row"><b class="gp-tm">${m.time}</b><span class="gp-mt"><b class="gp-lg">${vs(m)}</b><b class="gp-sm" aria-hidden="true">${vsC(m)}</b><small>${CITY[m.city][0]}</small></span></th>${cells.map(k=>`<td>${cell(k)}</td>`).join('')}</tr>`).join('')}${clashes(games,ps).map(t=>`<tr class="gp-cl"><td colspan="${ps.length+1}"><p>${t}</p></td></tr>`).join('')}</tbody>`).join('')}</table></div>`}
 
 // ----- imagem da agenda -----
@@ -164,12 +164,12 @@ function drawImg(name,ps,rows){
   c.fillStyle='#e66a46';c.fillRect(0,H-108,W,108);text(g('imgF'),P,H-43,'700 27px Archivo','#20252b');text('suacopanobrasil.com.br',W-P,H-39,'400 40px Anton','#20252b','right');
   return cv}
 const LB={RIO:[4,33,'start'],SAO:[-19,8,'end'],BHZ:[-19,0,'end']};
-function vCidades(ps){const by={};M.forEach(m=>goers(m,ps).forEach(p=>{const c=by[m.city]=by[m.city]||new Map();c.set(p,[...(c.get(p)||[]),m])}));
+function vCidades(ps){const by={},nr=near(ps);M.forEach(m=>goers(m,ps).forEach(p=>{const c=by[m.city]=by[m.city]||new Map();c.set(p,[...(c.get(p)||[]),m])}));
   const dots=Object.entries(CITY).map(([k,c])=>{const [X,Y]=x.pr([c[2],c[3]]),n=by[k]?by[k].size:0,l=LB[k]||[-19,5,'end'];
     return n?`<circle cx="${X}" cy="${Y}" r="14" fill="#e66a46" stroke="#20252b" stroke-width="2"/><text class="n" x="${X}" y="${Y+5}" text-anchor="middle">${n}</text><text x="${X+l[0]}" y="${Y+l[1]}" text-anchor="${l[2]}">${c[0]}</text>`
     :`<circle cx="${X}" cy="${Y}" r="5" fill="#c9c2b5"/><text class="z" x="${k=='RIO'?X:X-10}" y="${k=='RIO'?Y+22:Y+5}" text-anchor="${k=='RIO'?'start':'end'}">${c[0]}</text>`}).join('');
   const li=Object.entries(by).sort((a,b)=>b[1].size-a[1].size);
-  return `<div class="gp-two"><div class="gp-map"><svg viewBox="0 0 440 405" role="img" aria-label="${g('map')}"><path d="${document.getElementById('land').getAttribute('d')}" fill="#ffffff1c" stroke="#ffffff66" stroke-width="1.5"/>${dots}</svg></div><div>${li.length?li.map(([k,o])=>`<div class="gp-ct"><h4>${CITY[k][0]}</h4><p>${CITY[k][1]}</p><ul>${[...o].map(([p,ms])=>`<li>${av(p)}<span><b>${p.nm}</b>, ${and(ms.map(m=>g('onDay')(dd(m.date),m.n)))}</span></li>`).join('')}</ul></div>`).join(''):empty(g('ciE'))}</div></div>`}
+  return `<div class="gp-two"><div class="gp-map"><svg viewBox="0 0 440 405" role="img" aria-label="${g('map')}"><path d="${document.getElementById('land').getAttribute('d')}" fill="#ffffff1c" stroke="#ffffff66" stroke-width="1.5"/>${dots}</svg></div><div>${li.length?li.map(([k,o])=>`<div class="gp-ct"><h4>${CITY[k][0]}</h4><p>${CITY[k][1]}</p><ul>${[...o].map(([p,ms])=>`<li>${av(p)}<span><b>${p.nm}</b>, ${and(ms.map(m=>g('onDay')(dd(m.date),m.n)))}</span></li>`).join('')}</ul></div>`).join(''):empty(g('ciE'))}</div></div>${nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:''}`}
 
 const link=q=>(x.DEMO?location.origin+'/':x.SITE)+'?grupo='+q.code;
 const msgLine=()=>`<p class="gp-msg" role="status">${esc(S.msg)}</p>`;
@@ -193,7 +193,7 @@ function vGroup(q){const all=people(q),ps=S.sel.length?all.filter(p=>S.sel.inclu
    ${S.panel=='new'?'':vPanel(q)}
    ${all.length>1?`<div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p>${n==1?vWho(ps[0]):''}</div></div></div>
   ${nx?`<div class="gp-next"><div class="wrap"><div><p>${g('next')}, ${wd(nx.date)} ${dd(nx.date)} ${g('at')} ${nx.time}</p><b>${vs(nx)}</b><p>${CITY[nx.city][0]}, ${CITY[nx.city][1]}</p></div>${avs(goers(nx,ps))}</div></div>`:''}
-  <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['jogos','tJ'],['agenda','tA'],['cidades','tC']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
+  <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['agenda','tA'],['cidades','tC'],['jogos','tJ']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
 function render(){
   const f=box.contains(document.activeElement)?document.activeElement:null,fk=f&&(f.id?'#'+f.id:f.dataset.gp?`[data-gp="${f.dataset.gp}"][data-gv="${CSS.escape(f.dataset.gv)}"]`:''),q=group();
   let h=x.DEMO?`<div class="gp-demo"><div class="wrap"><span>${g('demo')}</span>${S.inv?'':btn('demoinv','',g('demoI'),'gp-lk')}</div></div>`:'';
@@ -221,7 +221,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
   else if(a=='tab')S.tab=v;
   else if(a=='open'){open(v);S.panel='';S.msg=''}
   else if(a=='panel'){S.panel=S.panel==v?'':v;S.msg='';render();if(v=='new')document.getElementById('gpName')?.focus();return}
-  else if(a=='see'){const c=document.getElementById('gpj'+v);if(c){c.scrollIntoView({block:'center'});c.querySelector('button').focus({preventScroll:true})}return}
+  else if(a=='see'){S.tab='jogos';render();const c=document.getElementById('gpj'+v);if(c){c.scrollIntoView({block:'center'});c.querySelector('button')?.focus({preventScroll:true})}return}
   else if(a=='copy'){const ok=m=>{S.msg=m;render()};(navigator.clipboard?navigator.clipboard.writeText(document.getElementById('gpTxt').textContent):Promise.reject()).then(()=>ok(g('copied')),()=>ok(g('copyNo')));return}
   else if(a=='link'){run(async()=>{await rpc('group_new_link',{gid:q.id});await load();S.msg=g('linked')});return}
   else if(a=='rm'||a=='leave'){const id=a=='rm'?v:q.members.find(m=>m.me).id,k=a=='rm'?v:'leave';if(S.sure!=k){S.sure=k;render();return}
