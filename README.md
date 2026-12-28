@@ -18,6 +18,9 @@ Guia bilíngue (PT/EN) de fã para a Copa do Mundo Feminina 2027 no Brasil: os 6
 | `src/pages/index.astro` | Estrutura da página inicial |
 | `src/styles/global.css` | Visual (cores, fontes, layout) |
 | `src/scripts/app.js` | Filtros, calendário, mapa, chat, login |
+| `src/scripts/grupos.js` | Área "Meu grupo" (criar, convite, jogos, agenda e cidades) |
+| `src/data/i18n-grupos.js` | Textos da área "Meu grupo" |
+| `supabase/` | Banco: rode `schema.sql` e depois `grupos.sql` no SQL Editor |
 | `public/` | Arquivos servidos como estão (ícone da aba) |
 
 Site de fã, sem ligação com a FIFA.
@@ -32,3 +35,7 @@ Edite `src/data/results.js` (dá para editar direto no GitHub, pelo lápis):
 - `UPDATED`: data da última atualização.
 
 Anúncios: para religar, troque `ads = "off"` por `ads = "on"` em `src/layouts/Base.astro`.
+
+## Grupos
+
+Em `localhost` e nos endereços de prévia `*.vercel.app` a área "Meu grupo" usa pessoas de exemplo, porque o login não funciona lá. No site oficial ela usa as funções de `supabase/grupos.sql`, que precisa ser rodado **antes** de publicar.

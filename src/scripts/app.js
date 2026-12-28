@@ -4,6 +4,7 @@ import {TM,PCODE,GROUPS,CITY} from '../data/teams.js';
 import {M} from '../data/matches.js';
 import {UPDATED,RESULTS,FAIRPLAY,RANKING} from '../data/results.js';
 import {ID,ICO,JERSEY,HI,YRS} from '../data/history.js';
+import {initGrupos} from './grupos.js';
 
 function renderHist(){$('#tline').innerHTML=HI.map((h,i)=>{const o=L=='pt'?0:2;return `<li class="${h[1]?'dark':''}"><div class="ill"><svg viewBox="0 0 64 64" aria-hidden="true">${ICO[i]}</svg></div><div class="cd"><b>${h[0]}</b><h4>${h[2+o]}</h4><p>${h[3+o]}</p></div></li>`}).join('')}
 function renderIdols(){
@@ -15,13 +16,28 @@ function renderIdols(){
 let L='pt',view='list',fav=new Set(),onlyFav=false;
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){};if(k=='bia-fav'||k=='bia-lang')queueSync()}};
 try{fav=new Set(JSON.parse(st.get('bia-fav')||'[]'))}catch(e){}
+// Prévia da Vercel e computador local: login não funciona lá, então marca sem conta e usa pessoas de exemplo nos grupos.
+const DEMO=/\.vercel\.app$|^localhost$|^127\./.test(location.hostname);
+let grp=null;
+// "Vou ao estádio": jogos em que a pessoa vai de verdade (a estrela só salva).
+const going=new Set(),pendGo=new Set();let goT=0;
+try{JSON.parse(st.get('bia-going')||'[]').forEach(n=>going.add(n))}catch(e){}
+if(DEMO&&!st.get('bia-demo')){[1,18,34,64].forEach(n=>{going.add(n);fav.add(n)});[30,37].forEach(n=>fav.add(n));try{localStorage.setItem('bia-demo','1');localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-going',JSON.stringify([...going]))}catch(e){}}
+function saveGoing(){st.set('bia-going',JSON.stringify([...going]));if(!sb||!user)return;clearTimeout(goT);goT=setTimeout(pushGoing,700)}
+let gotGoing=false; // só grava depois de ler o que já está na conta, para não apagar nada
+async function pushGoing(){if(!user||!gotGoing)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,going_matches:[...going]});if(r&&r.error)console.warn('b.IA vou',r.error.message)}catch(e){}}
+function toggleGoing(n,back){if(going.has(n)){going.delete(n);pendGo.delete(n);saveGoing();render();return}
+  if(sb&&!user&&!DEMO){try{localStorage.setItem('bia-pend-go',n)}catch(e){}wantFav([n],back);lgMsg(grp.needGo());return}
+  going.add(n);if(!gotGoing)pendGo.add(n);saveGoing();if(!fav.has(n))wantFav([n],back);render()}
+function toggleFav(n,back){if(fav.has(n)){fav.delete(n);st.set('bia-fav',JSON.stringify([...fav]));if(going.delete(n)){pendGo.delete(n);saveGoing()}}else if(!wantFav([n],back))return;render()}
 // Favoritar exige conta: sem login, guarda o pedido, abre o login e aplica na volta.
-function wantFav(ns,back,go){if(sb&&!user){try{localStorage.setItem('bia-pend',JSON.stringify(ns));localStorage.setItem('bia-back',back||'jogos')}catch(e){}
+function wantFav(ns,back,go){if(sb&&!user&&!DEMO){try{localStorage.setItem('bia-pend',JSON.stringify(ns));localStorage.setItem('bia-back',back||'jogos')}catch(e){}
     if(go)$('#lgGoogle').click();else{openLogin();lgMsg(t('lgNeed'))}return false}
   ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));return true}
-function applyPend(){let ns=[],back='';try{ns=JSON.parse(localStorage.getItem('bia-pend')||'[]');back=localStorage.getItem('bia-back')||'';localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}
+function applyPend(){let ns=[],back='';try{const n=+localStorage.getItem('bia-pend-go');localStorage.removeItem('bia-pend-go');if(n){going.add(n);pendGo.add(n)}}catch(e){}
+  try{ns=JSON.parse(localStorage.getItem('bia-pend')||'[]');back=localStorage.getItem('bia-back')||'';localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}
   if(!ns.length)return;ns.forEach(n=>fav.add(n));st.set('bia-fav',JSON.stringify([...fav]));render();if(back)setTimeout(()=>{const el=document.getElementById(back);if(el)el.scrollIntoView({behavior:'smooth'})},400)}
-const dropPend=()=>{try{localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}};
+const dropPend=()=>{grp?.drop();try{localStorage.removeItem('bia-pend-go');localStorage.removeItem('bia-pend');localStorage.removeItem('bia-back')}catch(e){}};
 L=st.get('bia-lang')||(navigator.language||'pt').slice(0,2)==='en'&&'en'||'pt';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const t=k=>T[L][k];
@@ -55,7 +71,7 @@ function card(m,wd){
   return `<article class="m${isBra(m)?' br':''}${m.n==1?' op':''}">
     <div class="num">${t('match')}<b>${m.n}</b></div>
     <div><div class="teams">${side(m.a)}${RESULTS[m.n]?`<span class="score">${RESULTS[m.n][0]} – ${RESULTS[m.n][1]}${RESULTS[m.n].length>2?` <small style="font-size:14px">(${RESULTS[m.n][2]}–${RESULTS[m.n][3]} pen)</small>`:''}</span>`:'<span class="vs">×</span>'}${side(m.b)}</div>
-    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}</div></div>
+    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}${RESULTS[m.n]?'':`<button class="goi" data-going="${m.n}" aria-pressed="${going.has(m.n)}">${going.has(m.n)?'✓ ':''}${grp?grp.goLabel():''}</button>`}</div></div>
     <button class="star" data-fav="${m.n}" aria-pressed="${fav.has(m.n)}" aria-label="${t('fav')}" title="${t('fav')}">${fav.has(m.n)?'★':'☆'}</button>
   </article>`;
 }
@@ -167,12 +183,12 @@ function render(){
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==view));
   $$('.city').forEach(g=>g.classList.toggle('on',g.dataset.city==F.city.value));
   $('#onlyFav').setAttribute('aria-pressed',onlyFav);
-  renderMine();renderRes();
+  renderMine();renderRes();grp?.render();
 }
 function setView(v){view=v;render();spy()}
 let spyT=0;
 function spy(){
-  const ids=['jogos','classificacao','meus','historia'];let cur='';
+  const ids=['jogos','classificacao','meus','grupos','historia'];let cur='';
   for(const id of ids){const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=110)cur=id}
   $$('nav a').forEach(a=>{const h=(a.getAttribute('href')||'').slice(1);a.classList.toggle('on',h==cur);a.toggleAttribute('aria-current',a.classList.contains('on'))});
   $$('.mnav [data-m]').forEach(b=>{const k=b.dataset.m;b.classList.toggle('on',k=='chat'?false:k==cur)});
@@ -297,19 +313,20 @@ $('#clear').onclick=()=>{Object.values(F).forEach(e=>e.value='');onlyFav=false;r
 $('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
 $('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='BRA';setView('list');$('#jogos').scrollIntoView({behavior:'smooth'})};
 document.addEventListener('click',e=>{
-  const s=e.target.closest('[data-fav]');if(s){const n=+s.dataset.fav;if(fav.has(n)){fav.delete(n);st.set('bia-fav',JSON.stringify([...fav]))}else if(!wantFav([n],s.closest('section')?.id))return;render();return}
+  const gi=e.target.closest('[data-going]');if(gi){toggleGoing(+gi.dataset.going,gi.closest('section')?.id);return}
+  const s=e.target.closest('[data-fav]');if(s){toggleFav(+s.dataset.fav,s.closest('section')?.id);return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
   const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
   const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView({behavior:'smooth'});return}
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){if(wantFav(M.filter(isBra).map(m=>m.n),'meus'))render();return}
-  if(e.target.closest('#shLog')){const ns=shared;shared=[];cleanUrl();renderShared();wantFav(ns,'meus',1);return}
+  if(e.target.closest('#shLog')){const ns=shared;shared=[];cleanUrl();renderShared();if(wantFav(ns,'meus',1))render();return}
   if(e.target.closest('#shAdd')){if(!wantFav(shared,'meus'))return;shared=[];cleanUrl();mview='list';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
   if(e.target.closest('#shNo')){shared=[];cleanUrl();renderShared();return}
   if(e.target.closest('#shMore')){const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),txt=shareText(list);
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#shMsg').textContent=t('shCopied')}).catch(()=>{})}return}
-  if(e.target.closest('#clrMine')){fav.clear();st.set('bia-fav','[]');render();return}
+  if(e.target.closest('#clrMine')){fav.clear();going.clear();pendGo.clear();saveGoing();st.set('bia-fav','[]');render();return}
   const c=e.target.closest('.city');if(c)pickCity(c.dataset.city);
   const q=e.target.closest('.sg button');if(q){q.parentNode.remove();say(q.dataset.q,'u');answer(q.dataset.q)}
   if(e.target.closest('#sgb'))showSugg();
@@ -337,11 +354,14 @@ const fromOAuth=/[?&#](code|access_token)=/.test(location.href);
 try{if(/^https?:/.test(location.protocol))sb=createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
 async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
-const getProf=async()=>{const{data,error}=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)console.warn('b.IA pull',error.message);return data};
-async function pull(){if(!user)return;pulling=true;let data=null;try{data=await getProf();
-  if(data){(data.fav_matches||[]).forEach(n=>fav.add(n));if(data.lang)L=data.lang}
+let profErr=false;
+const getProf=async()=>{const{data,error}=await sb.from('profiles').select('*').eq('user_id',user.id).maybeSingle();profErr=!!error;if(error)console.warn('b.IA pull',error.message);return data};
+async function pull(){if(!user)return;pulling=true;let data=null;try{data=await getProf();gotGoing=!profErr;
+  if(data){(data.fav_matches||[]).forEach(n=>fav.add(n));if(data.lang)L=data.lang;
+    if(Array.isArray(data.going_matches)){going.clear();data.going_matches.forEach(n=>going.add(n));pendGo.forEach(n=>going.add(n))}}
+  st.set('bia-going',JSON.stringify([...going]));
   try{localStorage.setItem('bia-fav',JSON.stringify([...fav]));localStorage.setItem('bia-lang',L)}catch(e){}
-  applyLang();}catch(e){}pulling=false;await push();
+  applyLang();}catch(e){}pulling=false;await push();if(pendGo.size&&gotGoing){pendGo.clear();await pushGoing()}
   try{prof=data||await getProf()}catch(e){prof=null}
   // pergunta o contato uma vez, só se o banco já tiver os campos novos
   if(prof&&'contact_asked' in prof&&!prof.contact_asked)setTimeout(()=>openContact(),fromOAuth?1200:400)}
@@ -372,7 +392,7 @@ function lgMsg(m,err){const e=$('#lgMsg');e.textContent=m||'';e.classList.toggle
 function openLogin(){$('#lgw').hidden=false;lgMsg('');const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;$('#lgT').textContent=t('lgT');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);
   if(u)$('#lgWho').textContent=t('lgWhoT')(user.email||'');else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgx'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
-const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;fav.clear();try{localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
+const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
 $('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0,behavior:'smooth'})};
 $('#lgOut3').onclick=async()=>{await signOut();openLogin()};
 $('#lgx').onclick=()=>{$('#lgw').hidden=true;dropPend()};
@@ -382,8 +402,11 @@ $('#lgGoogle').onclick=async()=>{if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
-if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user){applyPend();pull()}}).catch(()=>acctUI());
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was){applyPend();pull();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user)prof=null})}
+grp=initGrupos({L:()=>L,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
+  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],login:()=>$('#lgGoogle').click()});
+let ready=false; // evita carregar duas vezes quando a sessão chega pelos dois caminhos
+if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user&&!ready){ready=true;applyPend();pull();grp.onLogin()}}).catch(()=>acctUI());
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was&&!ready){ready=true;applyPend();pull();grp.onLogin();if(fromOAuth){openLogin();lgMsg(t('lgSynced'))}}if(!user){prof=null;ready=false}})}
 else acctUI();
 
 applyLang();

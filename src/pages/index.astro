@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
     <a href="#jogos" data-t="navGames"></a>
     <a href="#classificacao" data-t="navRes"></a>
     <a href="#meus" data-t="navMine"></a>
+    <a href="#grupos" data-t="navGrp"></a>
     <a href="#historia" data-t="navIdols"></a>
     <button class="acct" id="acct" hidden></button>
     <div class="lang" role="group" aria-label="Idioma / Language">
@@ -142,6 +143,8 @@ import Base from '../layouts/Base.astro';
 </div></section>
 
 
+<section class="gp" id="grupos"></section>
+
 <section class="idols" id="historia"><div class="wrap">
   <h2 data-t="hiT"></h2>
   <p class="sub" data-t="hiS"></p>
@@ -160,6 +163,7 @@ import Base from '../layouts/Base.astro';
 <nav class="mnav" aria-label="Menu">
   <button data-m="jogos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span data-t="navGames"></span></button>
   <button data-m="meus"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span data-t="navMine"></span></button>
+  <button data-m="grupos"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.8 3.5 2.9 3.5 5.6"/></svg><span data-t="navGrp"></span></button>
   <button data-m="classificacao"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="navRes"></span></button>
   <button data-m="chat" class="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>b.IA</span></button>
 </nav>
