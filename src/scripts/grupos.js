@@ -13,7 +13,7 @@ let seq=0,last=0;
 
 // ----- dados -----
 const demo=(()=>{
-  const P={a:['Ana Exemplo',[1,34],[1,8,18,64]],c:['Carol Exemplo',[37],[5,12,34]],d:['Duda Exemplo',[1],[18,24,32]],l:['Lívia Exemplo',[64],[3,22,34]]};
+  const P={a:['Ana Exemplo',[1,34],[1,8,18,64]],c:['Carol Exemplo',[37],[5,12,34]],d:['Duda Exemplo',[1],[18,24,32]],l:['Lívia Exemplo',[64],[3,22,33,34]]};
   const mk=(id,owner)=>({id,name:P[id][0],fav:P[id][1],going:P[id][2],owner}),me=owner=>({id:'me',me:true,name:'',fav:[],going:[],owner});
   let gs=null;try{gs=JSON.parse(ls.get('bia-demo-gs'))}catch(e){}
   if(!Array.isArray(gs))gs=[{id:'g1',name:'Arquibancada das amigas',code:'exemplo',owner:true,members:[me(true),mk('a'),mk('c'),mk('d'),mk('l')]}];
@@ -93,16 +93,23 @@ function vJogos(ps,all){const sel=S.sel.length,any=M.filter(m=>goers(m,ps).lengt
   return `<h3>${sel?g('same'):g('tog')}</h3>${tg.length?cards(tg,ps):all.length<2?empty(g('none1'),btn('panel','inv',g('invite'),'btn y')):empty(g('none'))}
   ${nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:''}
   ${rest.length?`<h3>${sel?g('restS'):g('rest')}</h3>${cards(rest,ps)}`:''}`}
-// Uma linha por dia; em cada pessoa, as cidades do dia e se é junto (tg), sozinha (go) ou só salvo (st).
-function agenda(ps){const ds=[...new Set(M.filter(m=>goers(m,ps).length+savers(m,ps).length).map(m=>m.date))];
-  return ds.map(d=>{const ms=M.filter(m=>m.date==d);return {d,cells:ps.map(p=>{const a=ms.filter(m=>p.go.has(m.n)),l=a.length?a:ms.filter(m=>p.fav.has(m.n));
-    return [...new Set(l.map(m=>m.city))].map(c=>{const mc=l.filter(m=>m.city==c);return {c,ms:mc,k:a.length?(mc.some(m=>goers(m,ps).length>1)?'tg':'go'):'st'}})})}})}
-const KN={tg:'kT',go:'kG',st:'kS'};
-function vAgenda(ps){const rows=agenda(ps);if(!rows.length)return empty(g('agE'));
-  const cell=(c,k)=>`<i class="gp-ce ${k}">${c}</i>`;
+// Uma linha por jogo, separada por dia. k: tg = juntas neste jogo, go = vai, st = só salvou.
+function agenda(ps){const by=new Map();
+  M.forEach(m=>{const o=goers(m,ps);if(!o.length&&!savers(m,ps).length)return;
+    const w={m,cells:ps.map(p=>p.go.has(m.n)?(o.length>1?'tg':'go'):p.fav.has(m.n)?'st':'')};by.set(m.date,[...(by.get(m.date)||[]),w])});
+  return [...by].map(([d,games])=>({d,games}))}
+const KN={tg:'kT',go:'kG',st:'kS'},SY={tg:'✓',go:'✓',st:'★'};
+const min=t=>+t.slice(0,2)*60+ +t.slice(3),code=c=>x.code(c),vsC=m=>m.n==64?x.stage('F'):code(m.a)+' × '+code(m.b);
+const wdl=d=>x.dfmt(d,{weekday:'long'});
+// Quem marcou dois jogos no mesmo dia: avisa se os horários batem (menos de 3 h) ou se é só outra cidade.
+const clashes=(games,ps)=>ps.map(p=>{const l=games.map(w=>w.m).filter(m=>p.go.has(m.n));if(l.length<2)return '';
+  for(let i=1;i<l.length;i++)if(min(l[i].time)-min(l[i-1].time)<180)return g('clash')(p.nm,vsC(l[i-1]),vsC(l[i]),l[i].time==l[i-1].time);
+  return new Set(l.map(m=>m.city)).size>1?g('sameDay')(p.nm,and(l.map(m=>CITY[m.city][0]))):''}).filter(Boolean);
+function vAgenda(ps){const days=agenda(ps);if(!days.length)return empty(g('agE'));
+  const cell=k=>k?`<i class="gp-ce ${k}"><span aria-hidden="true">${SY[k]}</span><span class="gp-sr">${g(KN[k])}</span></i>`:'';
   return `<div class="gp-shr">${btn('img','',x.waIco+g('imgB'),'btn wa',S.img?'aria-expanded="true"':'')}</div>${vImg()}
-  <div class="gp-key"><span>${cell('RIO','tg')}${g('kT')}</span><span>${cell('RIO','')}${g('kG')}</span><span>${cell('RIO','st')}${g('kS')}</span></div>
-  <div class="gp-scr" tabindex="0" role="region" aria-label="${g('tA')}"><table class="gp-ag" style="min-width:${64+ps.length*52}px"><thead><tr><th scope="col">${g('day')}</th>${ps.map(p=>`<th scope="col">${av(p)}<small>${p.nm}</small></th>`).join('')}</tr></thead><tbody>${rows.map(w=>`<tr><th scope="row">${dd(w.d)}<small>${wd(w.d)}</small></th>${w.cells.map(l=>`<td>${l.map(z=>`<i class="gp-ce ${z.k}" title="${x.t('match')} ${z.ms.map(m=>m.n).join(', ')}, ${CITY[z.c][0]}: ${g(KN[z.k])}">${z.c}<span class="gp-sr">, ${g(KN[z.k])}</span></i>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+  <div class="gp-key">${['tg','go','st'].map(k=>`<span><i class="gp-ce ${k}" aria-hidden="true">${SY[k]}</i>${g(KN[k])}</span>`).join('')}</div>
+  <div class="gp-scr" tabindex="0" role="region" aria-label="${g('tA')}"><table class="gp-ag" style="--n:${ps.length}"><thead><tr><th scope="col">${g('gameC')}</th>${ps.map(p=>`<th scope="col">${av(p)}<small>${p.nm}</small></th>`).join('')}</tr></thead>${days.map(({d,games})=>`<tbody><tr class="gp-dy"><th scope="rowgroup" colspan="${ps.length+1}"><span>${dd(d)} <small>${wdl(d)}${games.length>1?`, ${g('games')(games.length)}`:''}</small></span></th></tr>${games.map(({m,cells})=>`<tr><th scope="row"><b class="gp-tm">${m.time}</b><span class="gp-mt"><b class="gp-lg">${vs(m)}</b><b class="gp-sm" aria-hidden="true">${vsC(m)}</b><small>${CITY[m.city][0]}</small></span></th>${cells.map(k=>`<td>${cell(k)}</td>`).join('')}</tr>`).join('')}${clashes(games,ps).map(t=>`<tr class="gp-cl"><td colspan="${ps.length+1}"><p>${t}</p></td></tr>`).join('')}</tbody>`).join('')}</table></div>`}
 
 // ----- imagem da agenda -----
 const canFile=f=>{try{return !!navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches}catch(e){return false}};
@@ -121,23 +128,28 @@ async function makeImg(){
   const file=new File([blob],'agenda-copa-2027.png',{type:'image/png'});
   S.img={file,blob,url:URL.createObjectURL(blob),share:canFile(file)};S.msg='';render();box.querySelector('.gp-img')?.scrollIntoView({block:'nearest'})}
 function drawImg(name,ps,rows){
-  const P=56,D=132,CW=Math.max(104,Math.floor((1080-2*P-D)/ps.length)),W=Math.max(1080,2*P+D+CW*ps.length),RH=78,T=330,H=T+rows.length*RH+210;
+  const P=56,D=330,CW=Math.max(104,Math.floor((1080-2*P-D)/ps.length)),W=Math.max(1080,2*P+D+CW*ps.length),RH=84,DH=58,T=330;
+  const H=T+rows.reduce((h,w)=>h+DH+w.games.length*RH,0)+210;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   const text=(t,X,Y,font,col,al='left',max)=>{c.font=font;c.fillStyle=col;c.textAlign=al;c.textBaseline='alphabetic';
     if(max&&c.measureText(t).width>max){while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}c.fillText(t,X,Y)};
   const rr=(X,Y,w,h,r)=>{c.beginPath();c.roundRect(X,Y,w,h,r)};
-  const chip=(X,Y,w,h,t,k)=>{rr(X,Y,w,h,12);if(k=='st'){c.setLineDash([7,5]);c.lineWidth=2.5;c.strokeStyle='#8b857b';c.stroke();c.setLineDash([])}else{c.fillStyle=k=='tg'?'#e66a46':'#e8dfcf';c.fill()}
-    let z=25;c.font=`800 ${z}px Archivo`;while(z>12&&c.measureText(t).width>w-8)c.font=`800 ${--z}px Archivo`;text(t,X+w/2,Y+h/2+z*.36,c.font,k=='st'?'#5e5a53':'#20252b','center')};
+  const mark=(X,Y,w,h,k)=>{rr(X,Y,w,h,12);if(k=='st'){c.setLineDash([7,5]);c.lineWidth=2.5;c.strokeStyle='#8b857b';c.stroke();c.setLineDash([])}else{c.fillStyle=k=='tg'?'#e66a46':'#e8dfcf';c.fill()}
+    const mx=X+w/2,my=Y+h/2;
+    if(k=='st'){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?5.5:13;c.lineTo(mx+q*Math.cos(a),my+1+q*Math.sin(a))}c.closePath();c.fillStyle='#5e5a53';c.fill()}
+    else{c.beginPath();c.moveTo(mx-11,my+1);c.lineTo(mx-3,my+9);c.lineTo(mx+12,my-9);c.lineWidth=5;c.lineCap=c.lineJoin='round';c.strokeStyle='#20252b';c.stroke()}};
   c.fillStyle='#f0eade';c.fillRect(0,0,W,H);
   let z=76;c.font=`400 ${z}px Anton`;const N=name.toLocaleUpperCase();while(z>38&&c.measureText(N).width>W-2*P)c.font=`400 ${--z}px Anton`;
   text(N,P,124,c.font,'#20252b','left',W-2*P);text(g('imgS'),P,172,'500 29px Archivo','#5e5a53');
   // na imagem vai o nome da pessoa: "Você" confundiria quem recebe
   const mine=()=>{const m=(x.user()||{}).user_metadata||{};return (m.full_name||m.name||'').trim().split(/\s+/)[0]||g('noname')};
   ps.forEach((p,i)=>{const X=P+D+CW*i+CW/2,nome=p.me?mine():p.raw,ini=p.me&&x.DEMO?nome.slice(0,2).toUpperCase():p.rini;c.beginPath();c.arc(X,244,28,0,7);c.fillStyle=p.col;c.fill();text(ini,X,253,'800 23px Archivo','#fff','center');text(nome,X,304,'700 23px Archivo','#20252b','center',CW-8)});
-  rows.forEach((w,i)=>{const Y=T+i*RH;rr(P-14,Y,W-2*P+28,RH-8,16);c.fillStyle='#fffdf8';c.fill();
-    text(dd(w.d),P+6,Y+33,'800 27px Archivo','#20252b');text(wd(w.d),P+6,Y+58,'500 21px Archivo','#5e5a53');
-    w.cells.forEach((l,j)=>{if(!l.length)return;const X=P+D+CW*j+6,cw=(CW-12-4*(l.length-1))/l.length;l.forEach((q,n)=>chip(X+n*(cw+4),Y+9,cw,RH-26,q.c,q.k))})});
-  let X=P,Y=T+rows.length*RH+18;['tg','go','st'].forEach(k=>{chip(X,Y,72,40,'RIO',k);const t=g(KN[k]);text(t,X+84,Y+28,'500 24px Archivo','#5e5a53');X+=84+c.measureText(t).width+34});
+  let Y=T;
+  rows.forEach(({d,games})=>{text(dd(d),P,Y+40,'800 29px Archivo','#20252b');const dw=c.measureText(dd(d)).width;text(wdl(d),P+dw+12,Y+40,'500 25px Archivo','#5e5a53');Y+=DH;
+    games.forEach(({m,cells})=>{rr(P-14,Y,W-2*P+28,RH-8,16);c.fillStyle='#fffdf8';c.fill();
+      text(m.time,P+6,Y+48,'800 28px Archivo','#a83e1c');text(vsC(m),P+98,Y+35,'800 27px Archivo','#20252b','left',D-104);text(CITY[m.city][0],P+98,Y+62,'500 22px Archivo','#5e5a53','left',D-104);
+      cells.forEach((k,j)=>{if(k)mark(P+D+CW*j+6,Y+9,CW-12,RH-26,k)});Y+=RH})});
+  let X=P;Y+=18;['tg','go','st'].forEach(k=>{mark(X,Y,64,40,k);const t=g(KN[k]);text(t,X+76,Y+28,'500 24px Archivo','#5e5a53');X+=76+c.measureText(t).width+34});
   c.fillStyle='#e66a46';c.fillRect(0,H-108,W,108);text(g('imgF'),P,H-43,'700 27px Archivo','#20252b');text('suacopanobrasil.com.br',W-P,H-39,'400 40px Anton','#20252b','right');
   return cv}
 const LB={RIO:[4,33,'start'],SAO:[-19,8,'end'],BHZ:[-19,0,'end']};

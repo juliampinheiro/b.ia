@@ -418,7 +418,7 @@ $('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acct
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 grp=initGrupos({L:()=>L,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
-  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos')});
+  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos')});
 showMine(location.hash=='#grupos'?'grupos':'meus');
 let ready=false; // evita carregar duas vezes quando a sessão chega pelos dois caminhos
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user&&!ready){ready=true;applyPend();pull();grp.onLogin()}}).catch(()=>acctUI());
