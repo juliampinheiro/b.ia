@@ -18,6 +18,7 @@ Guia bilíngue (PT/EN) de fã para a Copa do Mundo Feminina 2027 no Brasil: os 6
 | `src/pages/index.astro` | Estrutura da página inicial |
 | `src/styles/global.css` | Visual (cores, fontes, layout) |
 | `src/scripts/app.js` | Filtros, calendário, mapa, chat, login |
+| `src/scripts/login.js` | Ida e volta do login com Google |
 | `src/scripts/grupos.js` | Área "Meus grupos" (criar, convite, jogos, agenda e cidades) |
 | `src/data/i18n-grupos.js` | Textos da área "Meus grupos" |
 | `src/scripts/perfil.js`, `src/data/i18n-perfil.js` | Área "Meu perfil" (apelido, seleção, time do peito, avatar) e seus textos |
@@ -42,6 +43,10 @@ Anúncios: para religar, troque `ads = "off"` por `ads = "on"` em `src/layouts/B
 ## Grupos
 
 Em `localhost` e nos endereços de prévia `*.vercel.app` o login é simulado e a área "Meus grupos" usa pessoas de exemplo, porque o Google não funciona lá. No site oficial ela usa as funções de `supabase/grupos.sql`, que precisa ser rodado **antes** de publicar.
+
+## Login com Google
+
+O login sai de `https://www.suacopanobrasil.com.br/` direto para o Google e volta para o mesmo endereço; o Supabase só recebe o token (`signInWithIdToken`). Assim a tela do Google mostra o site, não o endereço do Supabase. Para funcionar, `https://www.suacopanobrasil.com.br/` (com a barra no fim) precisa estar em "URIs de redirecionamento autorizados" do cliente OAuth no Google Cloud. "Sair" encerra só o aparelho em uso.
 
 ## Perfil
 

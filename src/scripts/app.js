@@ -1,4 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
+import {goGoogle,takeGoogle,inApp} from './login.js';
 import {T} from '../data/i18n.js';
 import {TM,PCODE,GROUPS,CITY} from '../data/teams.js';
 import {M} from '../data/matches.js';
@@ -388,7 +389,8 @@ let jrWant='';
 function afterLogin(){const has=k=>{try{return !!localStorage.getItem(k)}catch(e){return false}};
   const n=has('bia-newprof');jrWant=n?'perfil':has('bia-join')||has('bia-newgrp')||shared.length||/[?&]grupo=/.test(location.search)?'quieto':'';try{localStorage.removeItem('bia-newprof')}catch(e){}
   grp.onLogin();if(n)setTimeout(()=>goTo('perfil'),60);if(DEMO)jr.afterLogin(jrWant)}
-const fromOAuth=/[?&#](code|access_token)=/.test(location.href);
+const fromOAuth=/[?&#](code|access_token|id_token)=/.test(location.href);
+const gBack=takeGoogle();
 try{if(!DEMO&&/^https?:/.test(location.protocol))sb=createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 function queueSync(){if(!sb||!user||pulling)return;clearTimeout(syncT);syncT=setTimeout(push,700)}
 async function push(){if(!user)return;try{const r=await sb.from('profiles').upsert({user_id:user.id,lang:L,fav_matches:[...fav],updated_at:new Date().toISOString()});if(r&&r.error)console.warn('b.IA sync',r.error.message)}catch(e){}}
@@ -437,11 +439,11 @@ function lgHead(k){const hd=$('#lgHd'),im=(u,c='')=>`<img src="${esc(u)}" class=
   const m=user.user_metadata||{},av=parseAv(pf&&pf.avatar),pic=av?avatarURL(av,pf.team):m.avatar_url||m.picture,nm=(pf&&pf.nick)||firstName();
   hd.innerHTML=pic?im(pic,'me'):`<b class="me">${esc(nm.charAt(0).toUpperCase())}</b>`;$('#lgT').textContent=nm;$('#lgWho').textContent=[teamName(pf&&pf.team,L),pf&&pf.club].filter(Boolean).join(' · ')||user.email||''}
 function openWelcome(h,p){$('#lgw').hidden=false;lgMsg('');['1','3','4'].forEach(i=>{$('#lgS'+i).hidden=true});$('#lgS5').hidden=false;lgHead('in');$('#lgT').textContent=h;$('#lgWho').textContent=p;setTimeout(()=>$('#lgS5 .btn').focus(),50)}
-function openLogin(){$('#lgw').hidden=false;lgMsg('');$('#lgS5').hidden=true;const u=!!user;$('#lgS1').hidden=u;$('#lgS3').hidden=!u;$('#lgS4').hidden=true;lgHead(u?'me':'in');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);$('#lgProf').textContent=per?per.editLabel():'';$('#lgNf').textContent=fav.size||'';
+function openLogin(){$('#lgw').hidden=false;lgMsg('');$('#lgS5').hidden=true;const u=!!user;$('#lgS1').hidden=u;$('#lgApp').hidden=!inApp();$('#lgS3').hidden=!u;$('#lgS4').hidden=true;lgHead(u?'me':'in');$('#lgEdit').hidden=!(prof&&'contact_asked' in prof);$('#lgProf').textContent=per?per.editLabel():'';$('#lgNf').textContent=fav.size||'';
   if(!u)if(DEMO)lgMsg(t('lgDemo'));else if(!sb)lgMsg(t('lgOff'),1);setTimeout(()=>(u?$('#lgProf'):$('#lgGoogle')).focus(),50)}
 $('#acct').onclick=openLogin;
 $('#lgProf').onclick=()=>{$('#lgw').hidden=true;goTo('perfil')};
-const signOut=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;prof=null;pf=null;pfSt='';per?.onLogout();jr?.onLogout();fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-demo-prof');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
+const signOut=async()=>{try{await sb.auth.signOut({scope:'local'})}catch(e){}user=null;prof=null;pf=null;pfSt='';per?.onLogout();jr?.onLogout();fav.clear();gotGoing=false;going.clear();pendGo.clear();clearTimeout(goT);grp?.onLogout();try{localStorage.removeItem('bia-demo-user');localStorage.removeItem('bia-demo');localStorage.removeItem('bia-demo-prof');localStorage.removeItem('bia-going');localStorage.removeItem('bia-fav')}catch(e){}acctUI();render()};
 $('#lgOut2').onclick=async()=>{await signOut();scrollTo({top:0})};
 $$('[data-lgo]').forEach(b=>{b.onclick=()=>{$('#lgw').hidden=true;goTo(b.dataset.lgo)}});
 $('#lgOut').onclick=async()=>{await signOut();$('#lgw').hidden=true;$('#acct').focus({preventScroll:true})};
@@ -452,6 +454,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#navm').hidden){
   if(e.key=='Escape'&&!$('#lgw').hidden){$('#lgw').hidden=true;dropPend()}});
 $('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acctUI();applyPend();render();afterLogin();return}
   if(!sb){lgMsg(t('lgOff'),1);return}lgMsg('');
+  if(await goGoogle(L))return;
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)lgMsg(t('lgErr')+' ('+error.message+')',1)};
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
@@ -465,7 +468,10 @@ jr.render();
 showMine(location.hash.slice(1));
 let ready=false; // evita carregar duas vezes quando a sessão chega pelos dois caminhos
 if(sb){sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;acctUI();if(user&&!ready){ready=true;applyPend();afterLogin();pull()}}).catch(()=>acctUI());
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was&&!ready){ready=true;applyPend();wantSync=fromOAuth;afterLogin();pull()}if(!user){prof=null;pf=null;pfSt='';per.onLogout();jr.onLogout();ready=false}})}
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=user;user=ses?ses.user:null;acctUI();if(user&&!was&&!ready){ready=true;applyPend();wantSync=fromOAuth;afterLogin();pull()}if(!user){prof=null;pf=null;pfSt='';per.onLogout();jr.onLogout();ready=false}});
+  if(gBack){const fail=m=>{openLogin();lgMsg(t('lgErr')+(m?' ('+m+')':''),1)};
+    if(gBack.error)setTimeout(fail,300);
+    else sb.auth.signInWithIdToken({provider:'google',...gBack}).then(({error})=>{if(error)fail(error.message)}).catch(()=>fail())}}
 else{if(DEMO&&st.get('bia-demo-user'))demoLogin();acctUI();if(user)afterLogin()}
 
 applyLang();
