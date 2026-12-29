@@ -69,18 +69,20 @@ function fillSelects(){
   F.stage.innerHTML=`<option value="">${t('all')}</option>`+Object.entries(t('st')).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   for(const k in keep)F[k].value=keep[k];
 }
+const GF={g:'',w:''}; // filtro "Meus grupos": g = grupo, w = '' (todo mundo), 'tg' (juntas) ou uma pessoa
+const resetF=()=>{Object.values(F).forEach(e=>e.value='');GF.g=GF.w=''};
 function filtered(){
   const v=Object.fromEntries(Object.entries(F).map(([k,e])=>[k,e.value]));
-  return M.filter(m=>(!v.team||m.a==v.team||m.b==v.team)&&(!v.num||m.n==+v.num)&&(!v.date||m.date==v.date)&&(!v.city||m.city==v.city)&&(!v.grp||m.g==v.grp)&&(!v.stage||m.st==v.stage)&&(!onlyFav||fav.has(m.n)))
+  return M.filter(m=>(!v.team||m.a==v.team||m.b==v.team)&&(!v.num||m.n==+v.num)&&(!v.date||m.date==v.date)&&(!v.city||m.city==v.city)&&(!v.grp||m.g==v.grp)&&(!v.stage||m.st==v.stage)&&(!onlyFav||fav.has(m.n))&&(!GF.g||grp.hit(GF,m)))
    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 }
 const TICKET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6h18v2a4 4 0 000 8v2H3v-2a4 4 0 000-8zM14 6v12" /></svg>';
-function card(m,wd){
+function card(m,wd,who){
   const c=CITY[m.city];
   return `<article class="m${isBra(m)?' br':''}${m.n==1?' op':''}">
     <div class="num">${t('match')}<b>${m.n}</b></div>
     <div><div class="teams">${side(m.a)}${RESULTS[m.n]?`<span class="score">${RESULTS[m.n][0]} – ${RESULTS[m.n][1]}${RESULTS[m.n].length>2?` <small style="font-size:14px">(${RESULTS[m.n][2]}–${RESULTS[m.n][3]} pen)</small>`:''}</span>`:'<span class="vs">×</span>'}${side(m.b)}</div>
-    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}</div></div>
+    <div class="meta">${wd?`<span class="dt">${dfmt(m.date,{weekday:'short',day:'2-digit',month:'2-digit'})}</span>`:''}<span>${m.time}</span><span>${c[0]} · ${c[1]}</span>${m.ko?`<span class="tag ko">${t('st')[m.st]}</span>`:`<span class="tag">${t('group')} ${m.g}</span>`}</div>${who||''}</div>
     <div class="mact">${RESULTS[m.n]?'':`<button class="goi" data-going="${m.n}" aria-pressed="${going.has(m.n)}">${going.has(m.n)?'<b aria-hidden="true">✓</b>':TICKET}${grp?grp.goLabel():''}</button>`}<button class="star" data-fav="${m.n}" aria-pressed="${fav.has(m.n)}" aria-label="${t('fav')}" title="${t('fav')}">${fav.has(m.n)?'★':'☆'}</button></div>
   </article>`;
 }
@@ -90,7 +92,7 @@ function renderList(list){
   let i=0;
   $('#vList').innerHTML=Object.entries(by).map(([d,ms])=>{
     const ad=(++i%4==0)?`<div class="ad lb" style="height:100px;margin:14px 0"><div><b>${t('ad')}</b>${L=='pt'?'anúncio no meio da lista':'in-feed ad'}</div></div>`:'';
-    return `<section class="day"><h3>${dfmt(d)}<small>${t('games')(ms.length)}</small></h3>${ms.map(m=>card(m)).join('')}</section>${ad}`}).join('');
+    return `<section class="day"><h3>${dfmt(d)}<small>${t('games')(ms.length)}</small></h3>${ms.map(m=>card(m,0,GF.g?grp.whoLine(GF.g,m):'')).join('')}</section>${ad}`}).join('');
 }
 function renderCal(list){$('#vCal').innerHTML=calHTML(list,1)}
 function calHTML(list,main){
@@ -185,6 +187,7 @@ function renderGrp(){
   $('#vGrp').innerHTML=`<div class="groups">${Object.entries(GROUPS).map(([g,ts])=>`<div class="gcard"><h3>${t('group')} ${g}<button class="pill" data-grp="${g}">${t('games')(6)}</button></h3><ul>${ts.map(c=>`<li><button data-team="${c}">${badge(c)}<span>${tn(c)}${c[0]=='P'?` <small>· ${L=='pt'?'repescagem':'play-off'}</small>`:''}</span></button></li>`).join('')}</ul></div>`).join('')}</div>`;
 }
 function render(){
+  grp?.filter($('#gflt'),GF);
   const list=filtered();
   $('#count').textContent=t('games')(list.length);
   $('#vList').hidden=view!='list';$('#vCal').hidden=view!='cal';$('#vGrp').hidden=view!='grp';
@@ -308,7 +311,7 @@ function answer(q){
   say([...head,...list.slice(0,20).map(line),list.length>20?(P?`… e mais ${list.length-20}. Veja tudo na tabela.`:`… and ${list.length-20} more. See the schedule.`):'',...tail].filter(Boolean).join('\n'),'b');
   if(nums.length>1&&!list.every(m=>fav.has(m.n))){const b=document.createElement('button');b.className='pill';b.style.alignSelf='flex-start';b.textContent=P?'★ Fixar estes jogos em Meus jogos':'★ Pin these to My matches';b.onclick=()=>{if(!wantFav(list.map(m=>m.n),'meus')){say(t('lgNeed'),'b');return}b.remove();say(P?'Pronto! Estão em Meus jogos.':'Done! They are in My matches.','b');render()};log.appendChild(b);log.scrollTop=log.scrollHeight}
   // sync table filters
-  Object.values(F).forEach(e=>e.value='');onlyFav=false;
+  resetF();onlyFav=false;
   if(list.length==1)F.num.value=list[0].n;
   else if(nums.length&&list.every(m=>fav.has(m.n))&&list.length==fav.size)onlyFav=true;
   else if(teams.length==1&&!cities.length&&!dates.size)F.team.value=teams[0];
@@ -328,9 +331,11 @@ $$('.tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $$('[data-go]').forEach(a=>a.addEventListener('click',()=>setView(a.dataset.go)));
 spy();
 Object.values(F).forEach(e=>e.addEventListener('input',render));
-$('#clear').onclick=()=>{Object.values(F).forEach(e=>e.value='');onlyFav=false;render()};
+$('#clear').onclick=()=>{resetF();onlyFav=false;render()};
+$('#gflt').onclick=e=>{const b=e.target.closest('[data-gf]');if(!b)return;const [k,v]=[b.dataset.gf,b.dataset.gfv];
+  if(k=='g'){GF.g=GF.g==v?'':v;GF.w=''}else GF.w=v;render();$('#gflt').querySelector(`[data-gf=${k}][data-gfv="${CSS.escape(v)}"]`)?.focus({preventScroll:true})};
 $('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
-$('#goBra').onclick=()=>{Object.values(F).forEach(e=>e.value='');F.team.value='BRA';setView('list');$('#jogos').scrollIntoView()};
+$('#goBra').onclick=()=>{resetF();F.team.value='BRA';setView('list');$('#jogos').scrollIntoView()};
 document.addEventListener('click',e=>{
   if(e.target.closest('#navMy')){navMenu($('#navm').hidden);return}
   navMenu(false);
@@ -338,8 +343,8 @@ document.addEventListener('click',e=>{
   const gi=e.target.closest('[data-going]');if(gi){toggleGoing(+gi.dataset.going,gi.closest('section')?.id);return}
   const s=e.target.closest('[data-fav]');if(s){toggleFav(+s.dataset.fav,s.closest('section')?.id);return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
-  const g=e.target.closest('[data-grp]');if(g){Object.values(F).forEach(x=>x.value='');F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView();return}
-  const tm=e.target.closest('[data-team]');if(tm){Object.values(F).forEach(x=>x.value='');F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView();return}
+  const g=e.target.closest('[data-grp]');if(g){resetF();F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView();return}
+  const tm=e.target.closest('[data-team]');if(tm){resetF();F.team.value=tm.dataset.team;setView('list');$('#jogos').scrollIntoView();return}
   const rv=e.target.closest('[data-rv]');if(rv){rview=rv.dataset.rv;renderRes();return}
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){if(wantFav(M.filter(isBra).map(m=>m.n),'meus'))render();return}
@@ -362,7 +367,7 @@ $('#fab').onclick=()=>{const c=$('#chat');c.classList.toggle('open');if(c.classL
 $('#xchat').onclick=()=>$('#chat').classList.remove('open');
 $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(!v)return;say(v,'u');$('#ci').value='';answer(v)});
 
-$('#openCard').addEventListener('click',()=>{Object.values(F).forEach(e=>e.value='');F.num.value=1;setView('list')});
+$('#openCard').addEventListener('click',()=>{resetF();F.num.value=1;setView('list')});
 setInterval(tick,60000);
 $('#home').addEventListener('click',e=>{e.preventDefault();$('#chat').classList.remove('open');history.replaceState(null,'',location.pathname+location.search);scrollTo({top:0})});
 let tipPause=false;$('#tipBtn').onclick=()=>{tipPause=!tipPause;$('#tipIco').setAttribute('d',tipPause?'M8 5l11 7-11 7z':'M9 6v12M15 6v12');$('#tipBtn').setAttribute('aria-label',tipPause?'Continuar':'Pausar')};
@@ -451,7 +456,7 @@ $('#lgGoogle').onclick=async()=>{if(DEMO){demoLogin();$('#lgw').hidden=true;acct
 {const h=new URLSearchParams((location.hash||'').slice(1)+'&'+(location.search||'').slice(1));const er=h.get('error_description')||h.get('error');
   if(er){setTimeout(()=>{openLogin();lgMsg(t('lgErr')+' ('+er.replace(/\+/g,' ')+')',1)},300);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 grp=initGrupos({L:()=>L,ticket:TICKET,DEMO,SITE,waIco,fav,going,esc,t,dfmt,pr,sb:()=>sb,user:()=>user,toggleFav:n=>toggleFav(n,'grupos'),toggleGoing:n=>toggleGoing(n,'grupos'),
-  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos'),prof:()=>pf,first:firstName,edit:()=>goTo('perfil'),NOVO,changed:()=>jr?.render()});
+  team:c=>TM[c]?tn(c):slot(c),stage:k=>t('st')[k],code:c=>PCODE[c]||c,login:()=>$('#lgGoogle').click(),show:()=>goTo('grupos'),prof:()=>pf,first:firstName,edit:()=>goTo('perfil'),NOVO,changed:()=>{if(jr)render()}});
 per=initPerfil({L:()=>L,DEMO,esc,user:()=>user,prof:()=>pf,state:()=>pfSt,saved:m=>{if(jr.saved())return;goTo('jogos');toast(m)},first:firstName,save:savePerfil,render,retry:()=>{pfSt='';render();pull()},
   login:()=>{try{localStorage.setItem('bia-newprof','1')}catch(e){}$('#lgGoogle').click()}});
 jr=initJornada({L:()=>L,DEMO,user:()=>user,fav,first:firstName,hasProf:()=>per.has(),groups:()=>grp.count(),ready:()=>pfSt=='ok',goTo,toast,submitProf:()=>per.submit(),openWelcome,

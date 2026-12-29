@@ -10,7 +10,7 @@ export function initGrupos(x){
 const box=document.getElementById('grupos'),M=[...MM].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 const g=k=>GT[x.L()][k],esc=x.esc;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},take:k=>{const v=ls.get(k);try{localStorage.removeItem(k)}catch(e){}return v}};
-const S={gs:null,cur:null,sel:[],tab:'agenda',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
+const S={gs:null,cur:null,sel:[],tab:'agenda',city:'',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
 let seq=0,last=0;
 
 // ----- dados -----
@@ -45,7 +45,7 @@ async function load(){
   }catch(e){if(n!=seq)return;if(!S.gs)S.err=errText(e)}
   render();x.changed()}
 async function run(fn){if(S.busy)return;S.busy=true;S.msg='';render();try{await fn()}catch(e){S.msg=errText(e)}S.busy=false;render()}
-const open=id=>{S.cur=id;S.sel=[];S.tab='agenda'};
+const open=id=>{S.cur=id;S.sel=[];S.tab='agenda';S.city=''};
 const join=code=>run(async()=>{const id=await rpc('group_join',{invite:code});S.inv=null;cleanUrl();open(id);S.panel='';await load();go()});
 const create=name=>run(async()=>{const id=await rpc('group_create',{group_name:name});S.draft='';open(id);S.panel='inv';await load();go()});
 const cleanUrl=()=>{try{const u=new URL(location.href);u.searchParams.delete('grupo');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
@@ -164,12 +164,17 @@ function drawImg(name,ps,rows){
   c.fillStyle='#e66a46';c.fillRect(0,H-108,W,108);text(g('imgF'),P,H-43,'700 27px Archivo','#20252b');text('suacopanobrasil.com.br',W-P,H-39,'400 40px Anton','#20252b','right');
   return cv}
 const LB={RIO:[4,33,'start'],SAO:[-19,8,'end'],BHZ:[-19,0,'end']};
-function vCidades(ps){const by={},nr=near(ps);M.forEach(m=>goers(m,ps).forEach(p=>{const c=by[m.city]=by[m.city]||new Map();c.set(p,[...(c.get(p)||[]),m])}));
-  const dots=Object.entries(CITY).map(([k,c])=>{const [X,Y]=x.pr([c[2],c[3]]),n=by[k]?by[k].size:0,l=LB[k]||[-19,5,'end'];
-    return n?`<circle cx="${X}" cy="${Y}" r="14" fill="#e66a46" stroke="#20252b" stroke-width="2"/><text class="n" x="${X}" y="${Y+5}" text-anchor="middle">${n}</text><text x="${X+l[0]}" y="${Y+l[1]}" text-anchor="${l[2]}">${c[0]}</text>`
-    :`<circle cx="${X}" cy="${Y}" r="5" fill="#c9c2b5"/><text class="z" x="${k=='RIO'?X:X-10}" y="${k=='RIO'?Y+22:Y+5}" text-anchor="${k=='RIO'?'start':'end'}">${c[0]}</text>`}).join('');
-  const li=Object.entries(by).sort((a,b)=>b[1].size-a[1].size);
-  return `<div class="gp-two"><div class="gp-map"><svg viewBox="0 0 440 405" role="img" aria-label="${g('map')}"><path d="${document.getElementById('land').getAttribute('d')}" fill="#ffffff1c" stroke="#ffffff66" stroke-width="1.5"/>${dots}</svg></div><div>${li.length?li.map(([k,o])=>`<div class="gp-ct"><h4>${CITY[k][0]}</h4><p>${CITY[k][1]}</p><ul>${[...o].map(([p,ms])=>`<li>${av(p)}<span><b>${p.nm}</b>, ${and(ms.map(m=>g('onDay')(dd(m.date),m.n)))}</span></li>`).join('')}</ul></div>`).join(''):empty(g('ciE'))}</div></div>${nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:''}`}
+// Mapa clicável: sem cidade escolhida, a lista resume quem passa por cada uma; com uma escolhida, mostra os jogos dela por data.
+const nearBox=nr=>nr.length?`<h3>${g('near')}</h3><p class="gp-hint">${g('nearP')}</p><div class="gp-near">${nr.map(r=>`<div>${avs([r.p,...r.o])}<p>${g('nearL')(r.p.nm,CITY[r.m.city][0],dd(r.k.date),r.df,low(r.o),r.m.n)}</p>${btn('see',r.m.n,g('see')(r.m.n))}</div>`).join('')}</div>`:'';
+function vCidades(ps){const by={},nr=near(ps),sel=S.city;
+  M.forEach(m=>{const o=goers(m,ps);if(!o.length)return;const c=by[m.city]=by[m.city]||{ms:[],who:new Set()};c.ms.push([m,o]);o.forEach(p=>c.who.add(p))});
+  const dots=Object.entries(CITY).sort((a,b)=>(a[0]==sel)-(b[0]==sel)).map(([k,c])=>{const [X,Y]=x.pr([c[2],c[3]]),n=by[k]?by[k].who.size:0,l=LB[k]||[-19,5,'end'],on=k==sel;
+    return `<g class="gp-pin${n?'':' z'}${on?' on':''}" role="button" tabindex="0" data-gp="city" data-gv="${k}" aria-pressed="${on}" aria-label="${c[0]}: ${n?g('ppl')(n):g('ciNo')}">${n?`<circle class="r" cx="${X}" cy="${Y}" r="${on?17:14}"/><text class="n" x="${X}" y="${Y+5}" text-anchor="middle">${n}</text><text x="${X+l[0]}" y="${Y+l[1]}" text-anchor="${l[2]}">${c[0]}</text>`
+    :`<circle cx="${X}" cy="${Y}" r="16" fill="transparent"/><circle class="r" cx="${X}" cy="${Y}" r="${on?8:5}"/><text x="${k=='RIO'?X:X-10}" y="${k=='RIO'?Y+22:Y+5}" text-anchor="${k=='RIO'?'start':'end'}">${c[0]}</text>`}</g>`}).join('');
+  const li=Object.entries(by).sort((a,b)=>b[1].who.size-a[1].who.size||b[1].ms.length-a[1].ms.length);
+  const one=()=>{const c=by[sel];return `<div class="gp-cth"><div><h3>${CITY[sel][0]}</h3><p>${CITY[sel][1]}</p></div>${btn('city','',g('ciAll'))}</div>${c?`<ol class="gp-ctl">${c.ms.map(([m,o])=>`<li><div class="gp-dt"><b>${dd(m.date)}</b><span>${wd(m.date)}, ${m.time}</span></div><div class="gp-inf"><div class="gp-vs">${vs(m)}</div><div class="gp-who">${avs(o)}<span>${g('goes')(nm(o),o.length)}</span></div></div></li>`).join('')}</ol>`:empty(g('ciE1')(CITY[sel][0]))}${nearBox(nr.filter(r=>r.m.city==sel))}`};
+  const all=()=>`<h3>${g('ciH')}</h3><p class="gp-hint">${g('ciP')}</p><div class="gp-cts">${li.map(([k,c])=>btn('city',k,`<span><b>${CITY[k][0]}</b><small>${g('ppl')(c.who.size)}, ${g('games')(c.ms.length)}</small></span>${avs([...c.who],4)}<i aria-hidden="true">›</i>`,'gp-cr')).join('')}</div>`;
+  return `<div class="gp-two"><div class="gp-map"><svg viewBox="0 0 440 405" role="group" aria-label="${g('map')}"><path d="${document.getElementById('land').getAttribute('d')}" fill="#ffffff1c" stroke="#ffffff66" stroke-width="1.5"/>${dots}</svg></div><div class="gp-ctp" aria-live="polite">${sel?one():li.length?all():empty(g('ciE'))}</div></div>${sel?'':nearBox(nr)}`}
 
 const link=q=>(x.DEMO?location.origin+'/':x.SITE)+'?grupo='+q.code;
 const msgLine=()=>`<p class="gp-msg" role="status">${esc(S.msg)}</p>`;
@@ -191,9 +196,9 @@ function vGroup(q){const all=people(q),ps=S.sel.length?all.filter(p=>S.sel.inclu
    ${S.panel=='new'?vPanel(q):''}
    <div class="gp-card"><div class="gp-hd"><div><h2>${esc(q.name)}</h2><p>${g('ppl')(all.length)}</p></div><div class="gp-act">${btn('panel','inv',g('invite'),'btn y',`aria-expanded="${S.panel=='inv'}"`)}${btn('panel','man',g('manage'),'pill',`aria-expanded="${S.panel=='man'}"`)}</div></div>
    ${S.panel=='new'?'':vPanel(q)}
-   ${all.length>1?`<div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p>${n==1?vWho(ps[0]):''}</div></div></div>
+   </div></div></div>
   ${nx?`<div class="gp-next"><div class="wrap"><div><p>${g('next')}, ${wd(nx.date)} ${dd(nx.date)} ${g('at')} ${nx.time}</p><b>${vs(nx)}</b><p>${CITY[nx.city][0]}, ${CITY[nx.city][1]}</p></div>${avs(goers(nx,ps))}</div></div>`:''}
-  <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['agenda','tA'],['cidades','tC'],['jogos','tJ']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
+  <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['agenda','tA'],['cidades','tC'],['jogos','tJ']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div><div class="gp-flt">${all.length>1?`<h3>${g('who')}</h3><div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p>${n==1?vWho(ps[0]):''}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
 function render(){
   const f=box.contains(document.activeElement)?document.activeElement:null,fk=f&&(f.id?'#'+f.id:f.dataset.gp?`[data-gp="${f.dataset.gp}"][data-gv="${CSS.escape(f.dataset.gv)}"]`:''),q=group();
   let h=x.DEMO?`<div class="gp-demo"><div class="wrap"><span>${g('demo')}</span>${S.inv?'':btn('demoinv','',g('demoI'),'gp-lk')}</div></div>`:'';
@@ -207,6 +212,10 @@ function render(){
 box.addEventListener('input',e=>{if(e.target.id=='gpName')S.draft=e.target.value});
 box.addEventListener('submit',e=>{e.preventDefault();const v=S.draft.trim();if(!v){S.msg=g('needName');render();document.getElementById('gpName').focus();return}
   if(signed())create(v)});
+// Setas e Enter no mapa: as cidades são desenho, não botões de verdade.
+box.addEventListener('keydown',e=>{const c=e.target.closest('g[data-gp]');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+// Redesenha sem deixar a tela pular: o que foi tocado continua no mesmo lugar.
+function keep(b){const s=`[data-gp="${b.dataset.gp}"][data-gv="${CSS.escape(b.dataset.gv)}"]`,at=e=>(e.closest('.gp-map')||e).getBoundingClientRect().top,y=at(b);render();const n=[...box.querySelectorAll(s)].find(e=>e.tagName==b.tagName);if(n)scrollBy({top:at(n)-y,behavior:'instant'})}
 box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;const a=b.dataset.gp,v=b.dataset.gv,q=group();
   if(a!='rm'&&a!='leave')S.sure='';
   if(['who','tab','open','panel','going','fav'].includes(a))dropImg();
@@ -217,7 +226,8 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
   if(a=='perfil'){x.edit();return}
   if(a=='going'){x.toggleGoing(+v);return}
   if(a=='fav'){x.toggleFav(+v);return}
-  if(a=='who'){if(!v)S.sel=[];else S.sel=S.sel.includes(v)?S.sel.filter(i=>i!=v):[...S.sel,v];if(S.sel.length==q.members.length&&S.sel.length<2)S.sel=[]}
+  if(a=='who'){if(!v)S.sel=[];else S.sel=S.sel.includes(v)?S.sel.filter(i=>i!=v):[...S.sel,v];if(S.sel.length==q.members.length&&S.sel.length<2)S.sel=[];keep(b);return}
+  else if(a=='city'){S.city=S.city==v?'':v;keep(b);const p=box.querySelector('.gp-ctp'),y=p.getBoundingClientRect().top;if(y<70||y>innerHeight-220)scrollBy({top:y-innerHeight*(innerWidth>820?.12:.56),behavior:'instant'});return}
   else if(a=='tab')S.tab=v;
   else if(a=='open'){open(v);S.panel='';S.msg=''}
   else if(a=='panel'){S.panel=S.panel==v?'':v;S.msg='';render();if(v=='new')document.getElementById('gpName')?.focus();return}
@@ -236,6 +246,14 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.gs&&Date.now()-last>3e4)load()});
 {let c='';try{c=new URLSearchParams(location.search).get('grupo')||''}catch(e){}if(/^[a-z0-9]{6,40}$/.test(c))readInvite(c)}
 return {render,count:()=>S.gs?S.gs.length:0,
+  // filtro "Meus grupos" da tabela de jogos: primeiro o grupo, depois quem
+  hit(f,m){const q=S.gs&&S.gs.find(z=>z.id==f.g);if(!q)return true;const ps=people(q);if(f.w=='tg')return goers(m,ps).length>1;return ps.some(p=>(!f.w||p.id==f.w)&&(p.go.has(m.n)||p.fav.has(m.n)))},
+  whoLine(id,m){const q=S.gs&&S.gs.find(z=>z.id==id);if(!q)return '';const ps=people(q),o=goers(m,ps),s=savers(m,ps);
+    return (o.length?`<div class="gp-who">${avs(o)}<span>${g('goes')(nm(o),o.length)}</span></div>`:'')+(s.length?`<div class="gp-who gp-mu">${avs(s)}<span>${g('saved')(nm(s),s.length)}</span></div>`:'')},
+  filter(el,f){const q=S.gs&&S.gs.find(z=>z.id==f.g);if(!q)f.g=f.w='';else if(f.w&&f.w!='tg'&&!q.members.some(m=>m.id==f.w))f.w='';
+    el.hidden=!(S.gs&&S.gs.length);if(el.hidden){el.innerHTML='';return}
+    const b=(k,v,l,on,c='pill')=>`<button type="button" class="${c}" data-gf="${k}" data-gfv="${esc(v)}" aria-pressed="${on}">${l}</button>`;
+    el.innerHTML=`<div role="group" aria-labelledby="gfA"><b id="gfA">${g('fMy')}</b>${S.gs.map(z=>b('g',z.id,esc(z.name),z.id==f.g)).join('')}</div>${q?`<div class="gf2" role="group" aria-labelledby="gfB"><b id="gfB">${g('fWho')}</b>${b('w','',g('all'),!f.w)}${b('w','tg',g('tog'),f.w=='tg')}${people(q).map(p=>b('w',p.id,av(p)+p.nm,f.w==p.id,'pill gfp')).join('')}</div>`:''}`},
   needGo:()=>g('needGo'),goLabel:()=>g('go'),
   // depois do login: conclui o que a pessoa tinha pedido (entrar ou criar) e carrega os grupos
   onLogin(){const j=ls.take('bia-join'),n=ls.take('bia-newgrp');if(j){join(j);return}load().then(()=>{if(n){go();setTimeout(()=>document.getElementById('gpName')?.focus({preventScroll:true}),500)}})},
