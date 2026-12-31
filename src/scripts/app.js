@@ -16,7 +16,7 @@ function renderIdols(){
    <dl>${x.s.map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl>
    <p class="ct">${L=='pt'?'Copas disputadas':'World Cups played'}</p><div class="cups">${YRS.map(y=>`<span class="${p.cups.includes(y)?'on':''}">${y}</span>`).join('')}</div></div></article>`}).join('');
 }
-let L='pt',view='list',fav=new Set(),onlyFav=false;
+let L='pt',view='list',fav=new Set();
 const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){};if(k=='bia-fav'||k=='bia-lang')queueSync()}};
 try{fav=new Set(JSON.parse(st.get('bia-fav')||'[]'))}catch(e){}
 // Prévia da Vercel e computador local: o Google não funciona lá, então o login é simulado e os grupos usam pessoas de exemplo.
@@ -70,10 +70,16 @@ function fillSelects(){
   for(const k in keep)F[k].value=keep[k];
 }
 const GF={g:'',w:''}; // filtro "Meus grupos": g = grupo, w = '' (todo mundo), 'tg' (juntas) ou uma pessoa
-const resetF=()=>{Object.values(F).forEach(e=>e.value='');GF.g=GF.w=''};
+const resetF=()=>{Object.values(F).forEach(e=>e.value='');GF.g=GF.w='';MF.j=''};
+// Filtro pelas marcações da pessoa. j = tabela de jogos, m = Meus jogos.
+// '' = todos, sv = salvos (inclui os do estádio), go = vou ao estádio, st = só salvos (ainda sem estádio)
+const MF={j:'',m:''};
+const inMF=(k,n)=>!k||(k=='sv'?fav.has(n):k=='go'?going.has(n):fav.has(n)&&!going.has(n));
+const mineList=()=>M.filter(m=>fav.has(m.n)&&inMF(MF.m,m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const fltHTML=(k,keys)=>`<b aria-hidden="true">${t('mfL')[k]}</b>`+keys.map(v=>`<button type="button" class="pill" data-mf="${k}" data-mfv="${v}" aria-pressed="${MF[k]==v}">${t('mf')[v||k]}${k=='m'?` <small>${M.filter(m=>fav.has(m.n)&&inMF(v,m.n)).length}</small>`:''}</button>`).join('');
 function filtered(){
   const v=Object.fromEntries(Object.entries(F).map(([k,e])=>[k,e.value]));
-  return M.filter(m=>(!v.team||m.a==v.team||m.b==v.team)&&(!v.num||m.n==+v.num)&&(!v.date||m.date==v.date)&&(!v.city||m.city==v.city)&&(!v.grp||m.g==v.grp)&&(!v.stage||m.st==v.stage)&&(!onlyFav||fav.has(m.n))&&(!GF.g||grp.hit(GF,m)))
+  return M.filter(m=>(!v.team||m.a==v.team||m.b==v.team)&&(!v.num||m.n==+v.num)&&(!v.date||m.date==v.date)&&(!v.city||m.city==v.city)&&(!v.grp||m.g==v.grp)&&(!v.stage||m.st==v.stage)&&inMF(MF.j,m.n)&&(!GF.g||grp.hit(GF,m)))
    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 }
 const TICKET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6h18v2a4 4 0 000 8v2H3v-2a4 4 0 000-8zM14 6v12" /></svg>';
@@ -87,7 +93,7 @@ function card(m,wd,who){
   </article>`;
 }
 function renderList(list){
-  if(!list.length){$('#vList').innerHTML=`<div class="empty">${t('none')}</div>`;return}
+  if(!list.length){$('#vList').innerHTML=`<div class="empty">${MF.j&&!M.some(m=>inMF(MF.j,m.n))?t('mfE')[MF.j]:t('none')}</div>`;return}
   const by={};list.forEach(m=>(by[m.date]=by[m.date]||[]).push(m));
   let i=0;
   $('#vList').innerHTML=Object.entries(by).map(([d,ms])=>{
@@ -155,18 +161,21 @@ function renderShared(){const box=$('#shared');const todo=shared.filter(n=>!fav.
   box.hidden=false;box.innerHTML=`<div class="shrecv"><div><h3>${t('shRecv')(ms.length)}</h3><p>${!needLogin()?t('shRecvP'):t('shRecvL')}</p></div><div class="shbtns">${!needLogin()?`<button class="btn y" id="shAdd">${t('shAdd')}</button>`:`<button class="btn y" id="shLog">${t('shLog')}</button>`}<button class="pill" id="shNo">${t('shNo')}</button></div><div class="shlist">${ms.map(m=>card(m,1)).join('')}</div></div>`}
 const waIco='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.3 3.6 1.4.6 2 .6 2.7.5.7-.1 1.5-.6 1.7-1.2.2-.5.2-1 .1-1.2l-.3-.2z"/></svg>';
 function renderMine(){
-  const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const list=mineList(),mf=$('#mflt');
+  mf.hidden=!fav.size;mf.setAttribute('aria-label',t('mfL').m);mf.innerHTML=fltHTML('m',['','go','st']);
   $$('#mytabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mv==mview));
   renderShared();$('#shbar')?.remove();
+  if(!list.length&&fav.size){$('#mstats').innerHTML='';$('#mbody').innerHTML=`<div class="empty">${t('mfE')[MF.m]}</div>`;return}
   if(!list.length){$('#mstats').innerHTML='';$('#mbody').innerHTML=`<div class="mempty"><p>${t('myE')}</p><button class="btn" id="pinBra">${t('myB')}</button></div>`;return}
   const cities=[...new Set(list.map(m=>m.city))],d0=list[0].date,d1=list[list.length-1].date;
   const span=Math.round((new Date(d1)-new Date(d0))/864e5)+1,S=t('mS');
   $('#mstats').innerHTML=[[list.length,S[0]],[cities.length,S[1]],[dfmt(d0,{day:'2-digit',month:'2-digit'}),S[2]],[span,S[3]]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  const clr=`<p style="margin-top:14px"><button class="pill" id="clrMine">${t('myCl')}</button></p>`;
+  // com filtro ligado o botão some: ele apaga todos os jogos, não só os que estão na tela
+  const clr=MF.m?'':`<p style="margin-top:14px"><button class="pill" id="clrMine">${t('myCl')}</button></p>`;
   const shr=`<div class="shr"><a class="btn wa" id="shWa" href="https://wa.me/?text=${encodeURIComponent(shareText(list))}" target="_blank" rel="noopener">${waIco}${t('shWa')}</a><button class="pill" id="shMore">${navigator.share?t('shMore'):t('shCopy')}</button><span class="shmsg" id="shMsg" role="status"></span></div>`;
   $('#mstats').insertAdjacentHTML('afterend',shr.replace('class="shr"','class="shr" id="shbar"'));
   if(mview=='list'){$('#mbody').innerHTML=list.map(m=>card(m,1)).join('')+clr;return}
-  if(mview=='cal'){$('#mbody').innerHTML=calHTML(list,0)+`<h3 class="mlh">${t('myLh')}</h3><p class="note">${t('myLp')}</p>`+list.map(m=>card(m,1)).join('')+clr;return}
+  if(mview=='cal'){$('#mbody').innerHTML=calHTML(list,0)+(MF.m=='go'?'<br>':`<h3 class="mlh">${t('myLh')}</h3><p class="note">${t('myLp')}</p>`)+list.map(m=>card(m,1)).join('')+clr;return}
   const cnt={},ord={};list.forEach((m,i)=>{cnt[m.city]=(cnt[m.city]||0)+1;(ord[m.city]=ord[m.city]||[]).push(m)});
   const LB={FOR:[-14,-14,'end',-30,14,-1],REC:[14,-8,'start',74,-2,1],SSA:[14,4,'start',90,8,1],BSB:[-14,-8,'end',-30,20,-1],BHZ:[14,-6,'start',118,0,1],RIO:[14,14,'start',122,16,1],SAO:[-14,10,'end',-30,40,-1],POA:[-14,0,'end',-30,24,-1]};
   const P2=k=>pr([CITY[k][2],CITY[k][3]]),K=innerWidth<600?1.8:1;
@@ -194,7 +203,7 @@ function render(){
   if(view=='list')renderList(list);if(view=='cal')renderCal(list);if(view=='grp')renderGrp();
   $$('#jogos .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==view));
   $$('.city').forEach(g=>g.classList.toggle('on',g.dataset.city==F.city.value));
-  $('#onlyFav').setAttribute('aria-pressed',onlyFav);
+  $('#jflt').setAttribute('aria-label',t('mfL').j);$('#jflt').innerHTML=fltHTML('j',['','sv','go']);
   renderMine();renderRes();grp?.render();per?.render();jr?.render();
 }
 function setView(v){view=v;render();spy()}
@@ -311,9 +320,9 @@ function answer(q){
   say([...head,...list.slice(0,20).map(line),list.length>20?(P?`… e mais ${list.length-20}. Veja tudo na tabela.`:`… and ${list.length-20} more. See the schedule.`):'',...tail].filter(Boolean).join('\n'),'b');
   if(nums.length>1&&!list.every(m=>fav.has(m.n))){const b=document.createElement('button');b.className='pill';b.style.alignSelf='flex-start';b.textContent=P?'★ Fixar estes jogos em Meus jogos':'★ Pin these to My matches';b.onclick=()=>{if(!wantFav(list.map(m=>m.n),'meus')){say(t('lgNeed'),'b');return}b.remove();say(P?'Pronto! Estão em Meus jogos.':'Done! They are in My matches.','b');render()};log.appendChild(b);log.scrollTop=log.scrollHeight}
   // sync table filters
-  resetF();onlyFav=false;
+  resetF();
   if(list.length==1)F.num.value=list[0].n;
-  else if(nums.length&&list.every(m=>fav.has(m.n))&&list.length==fav.size)onlyFav=true;
+  else if(nums.length&&list.every(m=>fav.has(m.n))&&list.length==fav.size)MF.j='sv';
   else if(teams.length==1&&!cities.length&&!dates.size)F.team.value=teams[0];
   else if(cities.length==1&&!teams.length)F.city.value=cities[0];
   else if(groups.length==1)F.grp.value=groups[0];
@@ -331,16 +340,16 @@ $$('.tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $$('[data-go]').forEach(a=>a.addEventListener('click',()=>setView(a.dataset.go)));
 spy();
 Object.values(F).forEach(e=>e.addEventListener('input',render));
-$('#clear').onclick=()=>{resetF();onlyFav=false;render()};
+$('#clear').onclick=()=>{resetF();render()};
 $('#gflt').onclick=e=>{const b=e.target.closest('[data-gf]');if(!b)return;const [k,v]=[b.dataset.gf,b.dataset.gfv];
   if(k=='g'){GF.g=GF.g==v?'':v;GF.w=''}else GF.w=v;render();$('#gflt').querySelector(`[data-gf=${k}][data-gfv="${CSS.escape(v)}"]`)?.focus({preventScroll:true})};
-$('#onlyFav').onclick=()=>{onlyFav=!onlyFav;render()};
 $('#goBra').onclick=()=>{resetF();F.team.value='BRA';setView('list');$('#jogos').scrollIntoView()};
 document.addEventListener('click',e=>{
   if(e.target.closest('#navMy')){navMenu($('#navm').hidden);return}
   navMenu(false);
   const my=e.target.closest('[data-my],a[href="#meus"],a[href="#grupos"],a[href="#perfil"]');if(my){e.preventDefault();const k=my.dataset.my||my.hash.slice(1);if(my.dataset.my)showMine(k);else goTo(k);return}
   const gi=e.target.closest('[data-going]');if(gi){toggleGoing(+gi.dataset.going,gi.closest('section')?.id);return}
+  const mb=e.target.closest('[data-mf]');if(mb){const{mf:k,mfv:v}=mb.dataset;MF[k]=v;render();$(`[data-mf="${k}"][data-mfv="${v}"]`)?.focus({preventScroll:true});return}
   const s=e.target.closest('[data-fav]');if(s){toggleFav(+s.dataset.fav,s.closest('section')?.id);return}
   const d=e.target.closest('[data-day]');if(d){F.date.value=d.dataset.day;setView('list');return}
   const g=e.target.closest('[data-grp]');if(g){resetF();F.grp.value=g.dataset.grp;setView('list');$('#jogos').scrollIntoView();return}
@@ -349,9 +358,9 @@ document.addEventListener('click',e=>{
   const mv=e.target.closest('[data-mv]');if(mv){mview=mv.dataset.mv;renderMine();return}
   if(e.target.closest('#pinBra')){if(wantFav(M.filter(isBra).map(m=>m.n),'meus'))render();return}
   if(e.target.closest('#shLog')){const ns=shared;shared=[];cleanUrl();renderShared();if(wantFav(ns,'meus',1))render();return}
-  if(e.target.closest('#shAdd')){if(!wantFav(shared,'meus'))return;shared=[];cleanUrl();mview='list';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
+  if(e.target.closest('#shAdd')){if(!wantFav(shared,'meus'))return;shared=[];cleanUrl();mview='list';MF.m='';render();const m=$('#shMsg');if(m)m.textContent=t('shAdded');return}
   if(e.target.closest('#shNo')){shared=[];cleanUrl();renderShared();return}
-  if(e.target.closest('#shMore')){const list=M.filter(m=>fav.has(m.n)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),txt=shareText(list);
+  if(e.target.closest('#shMore')){const txt=shareText(mineList());
     if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('#shMsg').textContent=t('shCopied')}).catch(()=>{})}return}
   if(e.target.closest('#clrMine')){fav.clear();going.clear();pendGo.clear();saveGoing();st.set('bia-fav','[]');render();return}
   const c=e.target.closest('.city');if(c)pickCity(c.dataset.city);

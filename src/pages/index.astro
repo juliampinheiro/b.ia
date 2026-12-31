@@ -100,12 +100,12 @@ import Base from '../layouts/Base.astro';
     <label><span data-t="fGroup"></span><select id="fGroup"></select></label>
     <label><span data-t="fStage"></span><select id="fStage"></select></label>
   </div>
+  <div class="gflt" id="jflt" role="group"></div>
+  <div id="gflt" class="gflt" hidden></div>
   <div class="frow">
-    <button class="pill" id="onlyFav" aria-pressed="false" data-t="onlyFav"></button>
     <button class="pill" id="clear" data-t="clear"></button>
     <span class="count" id="count"></span>
   </div>
-  <div id="gflt" class="gflt" hidden></div>
 
   <div class="grid">
     <div>
@@ -146,6 +146,7 @@ import Base from '../layouts/Base.astro';
     </div>
   </div>
   <div id="shared" hidden></div>
+  <div class="gflt" id="mflt" role="group" hidden></div>
   <div class="mstats" id="mstats"></div>
   <div id="mbody"></div>
 </div></section>
