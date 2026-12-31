@@ -10,7 +10,7 @@ export function initGrupos(x){
 const box=document.getElementById('grupos'),M=[...MM].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||a.n-b.n);
 const g=k=>GT[x.L()][k],esc=x.esc;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},take:k=>{const v=ls.get(k);try{localStorage.removeItem(k)}catch(e){}return v}};
-const S={gs:null,cur:null,sel:[],tab:'agenda',city:'',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
+const S={gs:null,cur:null,sel:[],tab:'agenda',city:'',f:'',panel:'',msg:'',err:'',sure:'',draft:'',busy:false,inv:null,img:null};
 let seq=0,last=0;
 
 // ----- dados -----
@@ -45,7 +45,7 @@ async function load(){
   }catch(e){if(n!=seq)return;if(!S.gs)S.err=errText(e)}
   render();x.changed()}
 async function run(fn){if(S.busy)return;S.busy=true;S.msg='';render();try{await fn()}catch(e){S.msg=errText(e)}S.busy=false;render()}
-const open=id=>{S.cur=id;S.sel=[];S.tab='agenda';S.city=''};
+const open=id=>{S.cur=id;S.sel=[];S.tab='agenda';S.city='';S.f=''};
 const join=code=>run(async()=>{const id=await rpc('group_join',{invite:code});S.inv=null;cleanUrl();open(id);S.panel='';await load();go()});
 const create=name=>run(async()=>{const id=await rpc('group_create',{group_name:name});S.draft='';open(id);S.panel='inv';await load();go()});
 const cleanUrl=()=>{try{const u=new URL(location.href);u.searchParams.delete('grupo');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
@@ -69,6 +69,8 @@ function people(q){
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+g('and')+a[a.length-1];
 const nm=ps=>and(ps.map(p=>p.nm)),low=ps=>and(ps.map(p=>p.me?g('youL'):p.nm));
 const goers=(m,ps)=>ps.filter(p=>p.go.has(m.n)),savers=(m,ps)=>ps.filter(p=>p.fav.has(m.n)&&!p.go.has(m.n));
+// Jogos marcados por estas pessoas. S.f: go = alguém vai ao estádio, st = só salvos, ninguém vai ainda.
+const marked=ps=>M.filter(m=>{const o=goers(m,ps).length,s=savers(m,ps).length;return S.f=='go'?o:S.f=='st'?!o&&s:o||s});
 const dd=d=>x.dfmt(d,{day:'2-digit',month:'2-digit'}),wd=d=>x.dfmt(d,{weekday:'short'}).replace(/[.,]/g,'');
 const team=c=>x.team(c),vs=m=>m.n==64?x.stage('F'):team(m.a)+' × '+team(m.b);
 const gap=(a,b)=>Math.round((new Date(a+'T12:00:00Z')-new Date(b+'T12:00:00Z'))/864e5);
@@ -99,14 +101,16 @@ function card(m,ps){const o=goers(m,ps),s=savers(m,ps),me=x.going.has(m.n),sv=x.
   ${mineOn()?`<div class="mact">${btn('going',m.n,(me?'<b aria-hidden="true">✓</b>':x.ticket)+g('go'),'goi',`aria-pressed="${me}"`)}${btn('fav',m.n,sv?'★':'☆','star',`aria-pressed="${sv}" aria-label="${g(sv?'svd':'sv')}" title="${g(sv?'svd':'sv')}"`)}</div>`:me&&!o.some(p=>p.me)?`<p class="gp-too">✓ ${g('tooMe')}</p>`:''}</article>`}
 const cards=(ms,ps)=>`<div class="gp-cards">${ms.map(m=>card(m,ps)).join('')}</div>`;
 const empty=(t,b='')=>`<div class="gp-emp"><p>${t}</p>${b}</div>`;
-function vJogos(ps,all){const sel=S.sel.length,any=M.filter(m=>goers(m,ps).length+savers(m,ps).length);
+function vJogos(ps,all){const sel=S.sel.length,any=marked(ps);
+  if(S.f&&!any.length)return empty(g('fE')[S.f]);
+  if(S.f=='st')return cards(any,sel==1?all:ps);
   if(sel==1)return any.length?`<h3>${g('of')(ps[0].me?g('youL'):ps[0].nm)}</h3>${ps[0].me?'':`<p class="gp-hint gp-ro">${g('only')(ps[0].nm)}</p>`}${cards(any,all)}`:empty(g('noneP')(ps[0].nm));
-  const need=sel||2,tg=M.filter(m=>goers(m,ps).length>=need),rest=any.filter(m=>!tg.includes(m));
+  const need=sel||2,tg=any.filter(m=>goers(m,ps).length>=need),rest=any.filter(m=>!tg.includes(m));
   return `<h3>${sel?g('same'):g('tog')}</h3>${tg.length?cards(tg,ps):all.length<2?empty(g('none1'),btn('panel','inv',g('invite'),'btn y')):empty(g('none'))}
   ${rest.length?`<h3>${sel?g('restS'):g('rest')}</h3>${cards(rest,ps)}`:''}`}
 // Uma linha por jogo, separada por dia. k: tg = juntas neste jogo, go = vai, st = só salvou.
 function agenda(ps){const by=new Map();
-  M.forEach(m=>{const o=goers(m,ps);if(!o.length&&!savers(m,ps).length)return;
+  marked(ps).forEach(m=>{const o=goers(m,ps);
     const w={m,cells:ps.map(p=>p.go.has(m.n)?(o.length>1?'tg':'go'):p.fav.has(m.n)?'st':'')};by.set(m.date,[...(by.get(m.date)||[]),w])});
   return [...by].map(([d,games])=>({d,games}))}
 const KN={tg:'kT',go:'kG',st:'kS'},SY={tg:'✓',go:'✓',st:'★'};
@@ -116,7 +120,7 @@ const wdl=d=>x.dfmt(d,{weekday:'long'});
 const clashes=(games,ps)=>ps.map(p=>{const l=games.map(w=>w.m).filter(m=>p.go.has(m.n));if(l.length<2)return '';
   for(let i=1;i<l.length;i++)if(min(l[i].time)-min(l[i-1].time)<180)return g('clash')(p.nm,vsC(l[i-1]),vsC(l[i]),l[i].time==l[i-1].time);
   return new Set(l.map(m=>m.city)).size>1?g('sameDay')(p.nm,and(l.map(m=>CITY[m.city][0]))):''}).filter(Boolean);
-function vAgenda(ps){const days=agenda(ps);if(!days.length)return empty(g('agE'));
+function vAgenda(ps){const days=agenda(ps);if(!days.length)return empty(S.f?g('fE')[S.f]:g('agE'));
   const cell=k=>k?`<i class="gp-ce ${k}"><span aria-hidden="true">${SY[k]}</span><span class="gp-sr">${g(KN[k])}</span></i>`:'';
   return `<div class="gp-shr"><div class="gp-key">${['tg','go','st'].map(k=>`<span><i class="gp-ce ${k}" aria-hidden="true">${SY[k]}</i>${g(KN[k])}</span>`).join('')}</div>${btn('img','',x.waIco+g('imgB'),'btn wa',S.img?'aria-expanded="true"':'')}</div>${vImg()}
   <div class="gp-scr" tabindex="0" role="region" aria-label="${g('tA')}"><table class="gp-ag" style="--n:${ps.length}"><thead><tr><th scope="col">${g('gameC')}</th>${ps.map(p=>`<th scope="col">${av(p)}<small>${p.nm}</small></th>`).join('')}</tr></thead>${days.map(({d,games})=>`<tbody><tr class="gp-dy"><th scope="rowgroup" colspan="${ps.length+1}"><span>${dd(d)} <small>${wdl(d)}${games.length>1?`, ${g('games')(games.length)}`:''}</small></span></th></tr>${games.map(({m,cells})=>`<tr><th scope="row"><b class="gp-tm">${m.time}</b><span class="gp-mt"><b class="gp-lg">${vs(m)}</b><b class="gp-sm" aria-hidden="true">${vsC(m)}</b><small>${CITY[m.city][0]}</small></span></th>${cells.map(k=>`<td>${cell(k)}</td>`).join('')}</tr>`).join('')}${clashes(games,ps).map(t=>`<tr class="gp-cl"><td colspan="${ps.length+1}"><p>${t}</p></td></tr>`).join('')}</tbody>`).join('')}</table></div>`}
@@ -198,7 +202,7 @@ function vGroup(q){const all=people(q),ps=S.sel.length?all.filter(p=>S.sel.inclu
    ${S.panel=='new'?'':vPanel(q)}
    </div></div></div>
   ${nx?`<div class="gp-next"><div class="wrap"><div><p>${g('next')}, ${wd(nx.date)} ${dd(nx.date)} ${g('at')} ${nx.time}</p><b>${vs(nx)}</b><p>${CITY[nx.city][0]}, ${CITY[nx.city][1]}</p></div>${avs(goers(nx,ps))}</div></div>`:''}
-  <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['agenda','tA'],['cidades','tC'],['jogos','tJ']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div><div class="gp-flt">${all.length>1?`<h3>${g('who')}</h3><div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p>${n==1?vWho(ps[0]):''}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
+  <div class="wrap gp-body"><div class="gp-tabs" role="tablist">${[['agenda','tA'],['cidades','tC'],['jogos','tJ']].map(z=>btn('tab',z[0],g(z[1]),'',`role="tab" aria-selected="${S.tab==z[0]}"`)).join('')}</div><div class="gp-flt">${all.length>1?`<h3>${g('who')}</h3><div class="gp-ppl" role="group" aria-label="${g('who')}">${btn('who','',g('all'),'gp-pb gp-all',`aria-pressed="${!n}"`)}${all.map(p=>btn('who',p.id,av(p)+p.nm,'gp-pb',`aria-pressed="${S.sel.includes(p.id)}"`)).join('')}</div>`:''}<p class="gp-say" aria-live="polite">${say}</p>${n==1?vWho(ps[0]):''}${S.tab=='cidades'?'':`<div class="gflt" role="group" aria-label="${g('fL')}"><b aria-hidden="true">${g('fL')}</b>${['','go','st'].map(k=>btn('flt',k,g('f'+(k||0)),'pill',`aria-pressed="${S.f==k}"`)).join('')}</div>`}</div>${S.tab=='jogos'?vJogos(ps,all):S.tab=='agenda'?vAgenda(ps):vCidades(ps)}</div>`}
 function render(){
   const f=box.contains(document.activeElement)?document.activeElement:null,fk=f&&(f.id?'#'+f.id:f.dataset.gp?`[data-gp="${f.dataset.gp}"][data-gv="${CSS.escape(f.dataset.gv)}"]`:''),q=group();
   let h=x.DEMO?`<div class="gp-demo"><div class="wrap"><span>${g('demo')}</span>${S.inv?'':btn('demoinv','',g('demoI'),'gp-lk')}</div></div>`:'';
@@ -218,7 +222,7 @@ box.addEventListener('keydown',e=>{const c=e.target.closest('g[data-gp]');if(c&&
 function keep(b){const s=`[data-gp="${b.dataset.gp}"][data-gv="${CSS.escape(b.dataset.gv)}"]`,at=e=>(e.closest('.gp-map')||e).getBoundingClientRect().top,y=at(b);render();const n=[...box.querySelectorAll(s)].find(e=>e.tagName==b.tagName);if(n)scrollBy({top:at(n)-y,behavior:'instant'})}
 box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;const a=b.dataset.gp,v=b.dataset.gv,q=group();
   if(a!='rm'&&a!='leave')S.sure='';
-  if(['who','tab','open','panel','going','fav'].includes(a))dropImg();
+  if(['who','tab','open','panel','going','fav','flt'].includes(a))dropImg();
   if(a=='img'){if(S.img&&!S.img.wait){dropImg();render()}else if(!S.img)makeImg();return}
   if(a=='imgx'){dropImg();render();return}
   if(a=='imgshare'){navigator.share({files:[S.img.file],text:imgText()}).catch(e=>{if(e.name!='AbortError'){S.msg=g('imgE');render()}});return}
@@ -226,12 +230,13 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)ret
   if(a=='perfil'){x.edit();return}
   if(a=='going'){x.toggleGoing(+v);return}
   if(a=='fav'){x.toggleFav(+v);return}
+  if(a=='flt'){S.f=v;keep(b);return}
   if(a=='who'){if(!v)S.sel=[];else S.sel=S.sel.includes(v)?S.sel.filter(i=>i!=v):[...S.sel,v];if(S.sel.length==q.members.length&&S.sel.length<2)S.sel=[];keep(b);return}
   else if(a=='city'){S.city=S.city==v?'':v;keep(b);const p=box.querySelector('.gp-ctp'),y=p.getBoundingClientRect().top;if(y<70||y>innerHeight-220)scrollBy({top:y-innerHeight*(innerWidth>820?.12:.56),behavior:'instant'});return}
   else if(a=='tab')S.tab=v;
   else if(a=='open'){open(v);S.panel='';S.msg=''}
   else if(a=='panel'){S.panel=S.panel==v?'':v;S.msg='';render();if(v=='new')document.getElementById('gpName')?.focus();return}
-  else if(a=='see'){S.tab='jogos';render();const c=document.getElementById('gpj'+v);if(c){c.scrollIntoView({block:'center'});c.querySelector('button')?.focus({preventScroll:true})}return}
+  else if(a=='see'){S.tab='jogos';S.f='';render();const c=document.getElementById('gpj'+v);if(c){c.scrollIntoView({block:'center'});c.querySelector('button')?.focus({preventScroll:true})}return}
   else if(a=='copy'){const ok=m=>{S.msg=m;render()};(navigator.clipboard?navigator.clipboard.writeText(document.getElementById('gpTxt').textContent):Promise.reject()).then(()=>ok(g('copied')),()=>ok(g('copyNo')));return}
   else if(a=='link'){run(async()=>{await rpc('group_new_link',{gid:q.id});await load();S.msg=g('linked')});return}
   else if(a=='rm'||a=='leave'){const id=a=='rm'?v:q.members.find(m=>m.me).id,k=a=='rm'?v:'leave';if(S.sure!=k){S.sure=k;render();return}

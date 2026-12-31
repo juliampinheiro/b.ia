@@ -652,3 +652,7 @@ nav a.igh{padding:0;color:#fff}.igf{font-weight:700}.igf:hover span{text-decorat
 /* tabela de jogos: filtro por grupo em dois níveis */
 .gflt{margin-top:10px}.gflt>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gflt b{font-size:14px;margin-right:4px}.gflt .pill{min-height:44px}
 .gflt .gf2{margin-top:8px;padding:10px 12px;background:var(--chip);border-radius:16px}.gfp{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px}.m .gp-who{margin-top:10px}
+/* filtro pelas marcações: todos, salvos, vou ao estádio */
+#jflt,#mflt:not([hidden]),.gp-flt .gflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mflt{margin:0 0 16px}.gp-flt .gflt{margin-top:16px}.gflt .pill small{font-size:13px;font-weight:700;opacity:.8;margin-left:3px}
+@media(max-width:520px){#jflt>b,#mflt>b,.gp-flt .gflt>b{flex-basis:100%}#jflt,#mflt:not([hidden]),.gp-flt .gflt{gap:8px 6px}#jflt .pill,#mflt .pill,.gp-flt .gflt .pill{padding-inline:11px}}
